@@ -727,6 +727,9 @@ h1{
 }
 .scene-img{
   position:relative; z-index:1;
+  /* own compositor layer: the mask-image over this large bitmap otherwise gets re-masked
+     on every scroll repaint */
+  transform: translateZ(0);
   display:block; width:100%; height:auto;
   -webkit-mask-image: linear-gradient(to bottom, black 0%, black 90%, transparent 100%);
   mask-image: linear-gradient(to bottom, black 0%, black 90%, transparent 100%);
@@ -4238,3 +4241,7 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
 @media (max-width:820px){ .pff-field-grid{ grid-template-columns:repeat(2,1fr); } }
 @media (max-width:520px){ .pff-field-grid{ grid-template-columns:1fr; } }
 @media (max-width:560px){ .pff-card{ padding:30px 22px 26px; } }
+
+/* Scroll performance: promote the big glowing how-it-works panels to their own layers so
+   their large blurred shadows aren't repainted on every scroll frame. */
+.how-panel--01, .how-panel--02, .how-panel--03, .how-panel--04{ will-change: transform; }

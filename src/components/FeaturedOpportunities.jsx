@@ -76,6 +76,22 @@ export default function FeaturedOpportunities() {
   // doesn't trigger re-renders or fight with the Pause/Resume button's own `paused` state
   const hoverRef = useRef(false)
   const [paused, setPaused] = useState(prefersReducedMotion())
+  // separate from `paused` (the user's Pause button): true while the strip is scrolled out
+  // of view, so the per-frame JS loop below stops burning main-thread time on a row nobody
+  // can see — the single biggest source of scroll jank on the landing page
+  const [offscreen, setOffscreen] = useState(false)
+  const sectionRef = useRef(null)
+
+  useEffect(() => {
+    const el = sectionRef.current
+    if (!el) return
+    const observer = new IntersectionObserver(
+      ([entry]) => setOffscreen(!entry.isIntersecting),
+      { rootMargin: '100px 0px' }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
 
   function applyTransform(withTransition) {
     const track = trackRef.current
@@ -96,7 +112,7 @@ export default function FeaturedOpportunities() {
   }, [])
 
   useEffect(() => {
-    if (paused) {
+    if (paused || offscreen) {
       if (rafRef.current) cancelAnimationFrame(rafRef.current)
       lastTsRef.current = null
       return
@@ -121,7 +137,7 @@ export default function FeaturedOpportunities() {
       if (rafRef.current) cancelAnimationFrame(rafRef.current)
       lastTsRef.current = null
     }
-  }, [paused])
+  }, [paused, offscreen])
 
   function step(dir) {
     setPaused(true)
@@ -144,7 +160,7 @@ export default function FeaturedOpportunities() {
   }
 
   return (
-    <section className="reviews-section">
+    <section className="reviews-section" ref={sectionRef}>
       <div className="reviews-head">
         <p className="reviews-kicker">Already on Researchly&hellip;</p>
         <div className="reviews-controls">

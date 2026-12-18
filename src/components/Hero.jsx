@@ -145,7 +145,7 @@ export default function Hero() {
           </p>
           <div className="th-cta-wrap">
             <InterviewCta className="th-cta-btn">Find my free opportunities →</InterviewCta>
-            <p className="th-cta-hint">Used by 1,500+ students.</p>
+            <p className="th-cta-hint">Used by 3,000+ students.</p>
           </div>
         </div>
 
