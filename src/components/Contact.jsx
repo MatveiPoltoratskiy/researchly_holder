@@ -201,13 +201,13 @@ export default function Contact() {
         <div className="founder-frame">
           <div className="founder-symbols" aria-hidden="true">
             <SymbolField
-              rows={6} cols={5}
-              opacityRange={[0.55, 0.8]}
+              rows={5} cols={4}
+              opacityRange={[0.35, 0.55]}
               fontSizeRange={[16, 24]}
               colors={['var(--cover-dark)', 'var(--cover)', '#FFF6EC']}
             />
           </div>
-          <img className="founder-photo" src="/assets/founder.jpg" alt="Matvei, founder of Researchly" width="468" height="540" />
+          <img className="founder-photo" src="/assets/founder.jpg" alt="Matvei, founder of Researchly" width="800" height="1000" />
         </div>
         <p className="founder-name">Matvei</p>
         <p className="founder-role">Founder</p>
