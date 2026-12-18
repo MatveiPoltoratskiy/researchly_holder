@@ -1461,7 +1461,53 @@ h1{
 .contact-section{
   position:relative; z-index:5;
   padding-top: 26px; padding-bottom: 100px;
-  max-width: 760px;
+  max-width: 1200px;
+}
+/* form pinned left, founder card on the right */
+.contact-layout{
+  position:relative; z-index:2;
+  display:grid; grid-template-columns: minmax(0,740px) minmax(0,340px);
+  justify-content:space-between; align-items:center; gap:56px;
+}
+.contact-main{ min-width:0; }
+.founder{
+  position:relative; z-index:2; text-align:center;
+  animation: content-in .8s ease-out .3s both;
+}
+.founder-frame{
+  position:relative; overflow:hidden;
+  aspect-ratio: 4 / 5; border-radius:30px;
+  border:3px solid var(--cover);
+  background: linear-gradient(160deg, #FFE9D2 0%, #FBD3AC 100%);
+  box-shadow: 0 26px 50px -28px rgba(169,79,30,.5), 0 0 60px -20px rgba(221,107,46,.4);
+  display:flex; align-items:center; justify-content:center;
+}
+.founder-symbols{ position:absolute; inset:0; z-index:0; }
+/* SymbolField hides itself under 900px sitewide; the frame is the whole point here */
+.founder-symbols .symbol-field{ display:block; }
+.founder-photo{
+  position:relative; z-index:1;
+  width:70%; height:auto; border-radius:20px;
+  border:4px solid #FFF6EC;
+  box-shadow: 0 28px 38px -14px rgba(60,28,10,.5), 0 10px 14px -6px rgba(60,28,10,.3);
+  animation: founder-float 6s ease-in-out infinite;
+}
+@keyframes founder-float{
+  0%,100%{ transform: translateY(0) rotate(-1deg); }
+  50%{ transform: translateY(-9px) rotate(1deg); }
+}
+@media (prefers-reduced-motion: reduce){ .founder-photo{ animation:none; } }
+.founder-name{
+  margin:22px 0 0; font-family: var(--font-title, "Plus Jakarta Sans", system-ui, sans-serif);
+  font-size:28px; font-weight:800; color: var(--navy); letter-spacing:-.01em;
+}
+.founder-role{
+  margin:4px 0 0; font-family:"Inter",system-ui,sans-serif;
+  font-size:13px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color: var(--cover-dark);
+}
+@media (max-width:980px){
+  .contact-layout{ grid-template-columns:minmax(0,1fr); gap:44px; }
+  .founder{ max-width:340px; margin:0 auto; }
 }
 .contact-head{ position:relative; z-index:2; max-width:none; animation: content-in .8s ease-out .1s both; }
 .squiggle-underline{

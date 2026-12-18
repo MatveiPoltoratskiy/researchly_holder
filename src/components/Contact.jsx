@@ -72,6 +72,8 @@ export default function Contact() {
 
   return (
     <section className="contact-section container">
+      <div className="contact-layout">
+      <div className="contact-main">
       <div className="contact-head">
         <p className="kicker">Get in touch</p>
         <h1>Questions? <span className="squiggle-underline">We're here.</span></h1>
@@ -193,6 +195,24 @@ export default function Contact() {
         <p className="contact-alt-email">*or contact: <a href="mailto:researchlybiz@gmail.com">researchlybiz@gmail.com</a></p>
       </div>
       )}
+      </div>
+
+      <aside className="founder" aria-label="Founder">
+        <div className="founder-frame">
+          <div className="founder-symbols" aria-hidden="true">
+            <SymbolField
+              rows={6} cols={5}
+              opacityRange={[0.55, 0.8]}
+              fontSizeRange={[16, 24]}
+              colors={['var(--cover-dark)', 'var(--cover)', '#FFF6EC']}
+            />
+          </div>
+          <img className="founder-photo" src="/assets/founder.jpg" alt="Matvei, founder of Researchly" width="468" height="540" />
+        </div>
+        <p className="founder-name">Matvei</p>
+        <p className="founder-role">Founder</p>
+      </aside>
+      </div>
     </section>
   )
 }
