@@ -1466,13 +1466,12 @@ h1{
 /* form pinned left, founder card on the right */
 .contact-layout{
   position:relative; z-index:2;
-  display:grid; grid-template-columns: minmax(0,640px) minmax(0,500px);
+  display:grid; grid-template-columns: minmax(0,700px) minmax(0,400px);
   justify-content:space-between; align-items:center; gap:56px;
 }
 .contact-main{ min-width:0; }
-.founders{ display:flex; align-items:flex-end; justify-content:flex-end; gap:22px; }
+.founders{ position:relative; padding-bottom:130px; }
 .founder{
-  flex:1.5 1 0; min-width:0;
   position:relative; z-index:2; text-align:center;
   animation: content-in .8s ease-out .3s both;
 }
@@ -1507,8 +1506,12 @@ h1{
   margin:4px 0 0; font-family:"Inter",system-ui,sans-serif;
   font-size:13px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color: var(--cover-dark);
 }
-/* Victor's card: same design, smaller — sits beside Matvei's, bottoms aligned */
-.founder--small{ flex:1 1 0; }
+/* Victor's card: same design, smaller, tucked diagonally off the bottom-right corner of
+   Matvei's (overlapping it) so Matvei's card keeps its full size and position */
+.founder--small{
+  position:absolute; z-index:3; width:44%; top:72%; right:-40px;
+  filter: drop-shadow(0 18px 22px rgba(60,28,10,.28));
+}
 .founder--small .founder-frame{ border-radius:28px; }
 .founder--small .founder-name{ font-size:22px; margin-top:22px; }
 .founder--small .founder-role{ font-size:11px; }
@@ -1519,7 +1522,8 @@ h1{
 }
 @media (max-width:980px){
   .contact-layout{ grid-template-columns:minmax(0,1fr); gap:44px; }
-  .founders{ justify-content:center; }
+  .founders{ max-width:380px; margin:0 auto; }
+  .founder--small{ right:-8px; }
 }
 .contact-head{ position:relative; z-index:2; max-width:none; animation: content-in .8s ease-out .1s both; }
 .squiggle-underline{
