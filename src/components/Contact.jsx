@@ -7,6 +7,31 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const initialForm = { name: '', email: '', subject: '', message: '' }
 
+// photo is optional: without one the frame shows the first initial until a portrait is added
+function Founder({ name, role, photo, small = false }) {
+  return (
+    <aside className={`founder${small ? ' founder--small' : ''}`} aria-label={role}>
+      <div className="founder-frame">
+        <div className="founder-symbols" aria-hidden="true">
+          <SymbolField
+            rows={5} cols={4}
+            opacityRange={[0.35, 0.55]}
+            fontSizeRange={small ? [13, 19] : [16, 24]}
+            colors={['var(--cover-dark)', 'var(--cover)', '#FFF6EC']}
+          />
+        </div>
+        {photo ? (
+          <img className="founder-photo" src={photo} alt={`${name}, ${role} of Researchly`} width="800" height="1000" />
+        ) : (
+          <span className="founder-photo founder-photo--initial" aria-hidden="true">{name[0]}</span>
+        )}
+      </div>
+      <p className="founder-name">{name}</p>
+      <p className="founder-role">{role}</p>
+    </aside>
+  )
+}
+
 export default function Contact() {
   const [form, setForm] = useState(initialForm)
   const [status, setStatus] = useState('idle') // idle | submitting | success | error
@@ -197,21 +222,10 @@ export default function Contact() {
       )}
       </div>
 
-      <aside className="founder" aria-label="Founder">
-        <div className="founder-frame">
-          <div className="founder-symbols" aria-hidden="true">
-            <SymbolField
-              rows={5} cols={4}
-              opacityRange={[0.35, 0.55]}
-              fontSizeRange={[16, 24]}
-              colors={['var(--cover-dark)', 'var(--cover)', '#FFF6EC']}
-            />
-          </div>
-          <img className="founder-photo" src="/assets/founder.jpg" alt="Matvei, founder of Researchly" width="800" height="1000" />
-        </div>
-        <p className="founder-name">Matvei</p>
-        <p className="founder-role">Founder</p>
-      </aside>
+      <div className="founders">
+        <Founder name="Matvei" role="Founder" photo="/assets/founder.jpg" />
+        <Founder name="Victor" role="Head of Engineering" small />
+      </div>
       </div>
     </section>
   )
