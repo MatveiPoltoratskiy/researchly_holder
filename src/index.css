@@ -1470,7 +1470,7 @@ h1{
   justify-content:space-between; align-items:center; gap:56px;
 }
 .contact-main{ min-width:0; }
-.founders{ position:relative; padding-bottom:130px; }
+.founders{ position:relative; padding-bottom:190px; }
 .founder{
   position:relative; z-index:2; text-align:center;
   animation: content-in .8s ease-out .3s both;
@@ -1499,22 +1499,22 @@ h1{
 }
 @media (prefers-reduced-motion: reduce){ .founder-photo{ animation:none; } }
 .founder-name{
-  margin:28px 0 0; font-family: var(--font-title, "Plus Jakarta Sans", system-ui, sans-serif);
-  font-size:28px; font-weight:800; color: var(--navy); letter-spacing:-.01em;
+  margin:18px 0 0; font-family: var(--font-title, "Plus Jakarta Sans", system-ui, sans-serif);
+  font-size:24px; font-weight:700; color: var(--navy); letter-spacing:-.01em; text-align:left;
 }
 .founder-role{
-  margin:4px 0 0; font-family:"Inter",system-ui,sans-serif;
-  font-size:13px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color: var(--cover-dark);
+  margin:2px 0 0; font-family:"Inter",system-ui,sans-serif;
+  font-size:15px; font-weight:400; color: var(--navy-soft); text-align:left;
 }
 /* Victor's card: same design, smaller, tucked diagonally off the bottom-right corner of
    Matvei's (overlapping it) so Matvei's card keeps its full size and position */
 .founder--small{
-  position:absolute; z-index:3; width:44%; top:72%; right:-40px;
+  position:absolute; z-index:3; width:58%; top:64%; right:-34px;
   filter: drop-shadow(0 18px 22px rgba(60,28,10,.28));
 }
 .founder--small .founder-frame{ border-radius:28px; }
-.founder--small .founder-name{ font-size:22px; margin-top:22px; }
-.founder--small .founder-role{ font-size:11px; }
+.founder--small .founder-name{ font-size:21px; }
+.founder--small .founder-role{ font-size:14px; }
 .founder-photo--initial{
   aspect-ratio: 4 / 5; display:flex; align-items:center; justify-content:center;
   background:#FFF6EC; color: var(--cover); font-size:64px; font-weight:800;

@@ -224,7 +224,7 @@ export default function Contact() {
 
       <div className="founders">
         <Founder name="Matvei" role="Founder" photo="/assets/founder.jpg" />
-        <Founder name="Victor" role="Head of Engineering" small />
+        <Founder name="Victor" role="Head of engineering" photo="/assets/victor.jpg" small />
       </div>
       </div>
     </section>
