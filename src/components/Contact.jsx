@@ -14,6 +14,12 @@ function ContactWaves() {
     <div className="contact-waves" aria-hidden="true">
       <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
         <defs>
+          <filter id="cw-soft" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="20" />
+          </filter>
+          <filter id="cw-soft-dots" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="3" />
+          </filter>
           <linearGradient id="cw-a" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#F9B36E" />
             <stop offset="1" stopColor="#E8702A" />
@@ -23,16 +29,16 @@ function ContactWaves() {
             <stop offset="1" stopColor="#F2C48F" />
           </linearGradient>
         </defs>
-        <g opacity=".5">
+        <g opacity=".6" filter="url(#cw-soft)">
           <path d="M0,0 L170,0 C400,70 520,270 400,450 C300,600 420,760 340,900 L0,900Z" fill="#F8C690" opacity=".5" />
           <path d="M0,0 C260,40 330,220 250,380 C170,540 300,700 190,900 L0,900Z" fill="url(#cw-a)" opacity=".75" />
           <path d="M0,0 C140,60 180,200 120,330 C70,450 140,620 70,900 L0,900Z" fill="#E8702A" opacity=".35" />
           <path d="M1600,0 L1380,0 C1180,80 1110,260 1230,420 C1330,560 1190,720 1270,900 L1600,900Z" fill="#F8C690" opacity=".5" />
           <path d="M1600,0 C1340,60 1280,240 1380,400 C1480,560 1330,700 1430,900 L1600,900Z" fill="url(#cw-b)" opacity=".8" />
           <path d="M1600,0 C1470,90 1440,230 1500,360 C1550,470 1480,640 1530,900 L1600,900Z" fill="#E8702A" opacity=".35" />
-          <path d="M0,900 C400,800 760,890 1150,830 S1500,870 1600,830 L1600,900Z" fill="#F4A25C" opacity=".4" />
+          <path d="M-100,960 C300,780 760,900 1150,820 S1500,860 1700,800 L1700,1000 L-100,1000Z" fill="#F4A25C" opacity=".55" />
         </g>
-        <g fill="#E8702A" opacity=".5">
+        <g fill="#E8702A" opacity=".45" filter="url(#cw-soft-dots)">
           <circle cx="62" cy="230" r="13" />
           <circle cx="118" cy="690" r="14" />
           <circle cx="1530" cy="120" r="14" />
