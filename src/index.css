@@ -1461,26 +1461,26 @@ h1{
 .contact-section{
   position:relative; z-index:5;
   padding-top: 26px; padding-bottom: 100px;
-  max-width: 1200px;
+  max-width: 1420px;
 }
 /* form pinned left, founder card on the right */
 .contact-layout{
   position:relative; z-index:2;
-  display:grid; grid-template-columns: minmax(0,700px) minmax(0,400px);
+  display:grid; grid-template-columns: minmax(0,720px) minmax(0,500px);
   justify-content:space-between; align-items:center; gap:56px;
 }
 .contact-main{ min-width:0; }
-.founders{ position:relative; padding-bottom:190px; }
+.founders{ position:relative; padding-bottom:170px; }
 .founder{
   position:relative; z-index:2; text-align:center;
   animation: content-in .8s ease-out .3s both;
 }
 .founder-frame{
   position:relative; overflow:hidden;
-  aspect-ratio: 4 / 5.2; border-radius:36px;
-  border:3px solid var(--cover);
-  background: linear-gradient(160deg, #FFE9D2 0%, #FBD3AC 100%);
-  box-shadow: 0 26px 50px -28px rgba(169,79,30,.5), 0 0 60px -20px rgba(221,107,46,.4);
+  aspect-ratio: 4 / 5; border-radius:36px;
+  border:2px solid rgba(232,112,42,.7);
+  background: linear-gradient(160deg, #FFEBD6 0%, #FCD9B4 100%);
+  box-shadow: 0 26px 50px -28px rgba(169,79,30,.5), 0 0 0 10px rgba(248,170,100,.22), 0 0 90px -10px rgba(232,112,42,.55);
   display:flex; align-items:center; justify-content:center;
 }
 .founder-symbols{ position:absolute; inset:0; z-index:0; }
@@ -1488,7 +1488,7 @@ h1{
 .founder-symbols .symbol-field{ display:block; }
 .founder-photo{
   position:relative; z-index:1;
-  width:84%; height:auto; border-radius:26px;
+  width:86%; height:auto; border-radius:26px;
   border:3px solid #FFF6EC;
   box-shadow: 0 28px 38px -14px rgba(60,28,10,.5), 0 10px 14px -6px rgba(60,28,10,.3);
   animation: founder-float 6s ease-in-out infinite;
@@ -1509,7 +1509,7 @@ h1{
 /* Victor's card: same design, smaller, tucked diagonally off the bottom-right corner of
    Matvei's (overlapping it) so Matvei's card keeps its full size and position */
 .founder--small{
-  position:absolute; z-index:3; width:58%; top:64%; right:-34px;
+  position:absolute; z-index:3; width:52%; top:66%; right:-30px;
   filter: drop-shadow(0 18px 22px rgba(60,28,10,.28));
 }
 .founder--small .founder-frame{ border-radius:28px; }
@@ -1554,8 +1554,8 @@ h1{
   box-shadow:
     0 30px 60px -28px rgba(30,37,64,.28),
     0 4px 14px -6px rgba(30,37,64,.12),
-    0 0 90px -18px rgba(221,107,46,.35),
-    0 0 40px -10px rgba(217,164,65,.3);
+    0 0 0 10px rgba(248,170,100,.22),
+    0 0 110px -10px rgba(232,112,42,.5);
   animation: content-in .8s ease-out .22s both;
 }
 
@@ -4307,3 +4307,10 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
 /* Scroll performance: promote the big glowing how-it-works panels to their own layers so
    their large blurred shadows aren't repainted on every scroll frame. */
 .how-panel--01, .how-panel--02, .how-panel--03, .how-panel--04{ will-change: transform; }
+
+/* contact page background: full-bleed flowing orange waves (zoom-compensated like the old band) */
+.contact-waves{
+  position:absolute; left:50%; top:0; bottom:0; transform:translateX(-50%);
+  width: calc(100vw / var(--zoom, 1)); z-index:0; overflow:hidden; pointer-events:none;
+}
+.contact-waves svg{ display:block; width:100%; height:100%; }

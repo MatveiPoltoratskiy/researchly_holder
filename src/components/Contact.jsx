@@ -1,25 +1,60 @@
 import { useEffect, useRef, useState } from 'react'
 import { submitContact } from '../lib/formSubmit'
 import { burstConfetti } from '../lib/confetti'
-import SymbolField from './SymbolField'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const initialForm = { name: '', email: '', subject: '', message: '' }
+
+// Flowing orange background for the contact page: soft translucent swooshes down both edges,
+// a handful of faint handwritten-style formulas and a few dots. Kept deliberately sparse and
+// low-opacity so it frames the form instead of competing with it.
+function ContactWaves() {
+  return (
+    <div className="contact-waves" aria-hidden="true">
+      <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="cw-a" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#F9B36E" />
+            <stop offset="1" stopColor="#E8702A" />
+          </linearGradient>
+          <linearGradient id="cw-b" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#F7A55B" />
+            <stop offset="1" stopColor="#F2C48F" />
+          </linearGradient>
+        </defs>
+        <g opacity=".5">
+          <path d="M0,0 L170,0 C400,70 520,270 400,450 C300,600 420,760 340,900 L0,900Z" fill="#F8C690" opacity=".5" />
+          <path d="M0,0 C260,40 330,220 250,380 C170,540 300,700 190,900 L0,900Z" fill="url(#cw-a)" opacity=".75" />
+          <path d="M0,0 C140,60 180,200 120,330 C70,450 140,620 70,900 L0,900Z" fill="#E8702A" opacity=".35" />
+          <path d="M1600,0 L1380,0 C1180,80 1110,260 1230,420 C1330,560 1190,720 1270,900 L1600,900Z" fill="#F8C690" opacity=".5" />
+          <path d="M1600,0 C1340,60 1280,240 1380,400 C1480,560 1330,700 1430,900 L1600,900Z" fill="url(#cw-b)" opacity=".8" />
+          <path d="M1600,0 C1470,90 1440,230 1500,360 C1550,470 1480,640 1530,900 L1600,900Z" fill="#E8702A" opacity=".35" />
+          <path d="M0,900 C400,800 760,890 1150,830 S1500,870 1600,830 L1600,900Z" fill="#F4A25C" opacity=".4" />
+        </g>
+        <g fill="#E8702A" opacity=".5">
+          <circle cx="62" cy="230" r="13" />
+          <circle cx="118" cy="690" r="14" />
+          <circle cx="1530" cy="120" r="14" />
+          <circle cx="1472" cy="300" r="8" />
+          <circle cx="1488" cy="660" r="12" />
+        </g>
+        <g fill="#B5541C" opacity=".3" fontFamily="Georgia, 'Times New Roman', serif" fontStyle="italic" fontSize="30">
+          <text x="10" y="112" transform="rotate(-5 10 112)">ΔG = ΔH − TΔS</text>
+          <text x="40" y="470" transform="rotate(-6 40 470)">pV = nRT</text>
+          <text x="1400" y="190" transform="rotate(5 1400 190)">∇²φ = 0</text>
+          <text x="1470" y="470" transform="rotate(-4 1470 470)">F = ma</text>
+        </g>
+      </svg>
+    </div>
+  )
+}
 
 // photo is optional: without one the frame shows the first initial until a portrait is added
 function Founder({ name, role, photo, small = false }) {
   return (
     <aside className={`founder${small ? ' founder--small' : ''}`} aria-label={role}>
       <div className="founder-frame">
-        <div className="founder-symbols" aria-hidden="true">
-          <SymbolField
-            rows={5} cols={4}
-            opacityRange={[0.35, 0.55]}
-            fontSizeRange={small ? [13, 19] : [16, 24]}
-            colors={['var(--cover-dark)', 'var(--cover)', '#FFF6EC']}
-          />
-        </div>
         {photo ? (
           <img className="founder-photo" src={photo} alt={`${name}, ${role} of Researchly`} width="800" height="1000" />
         ) : (
@@ -97,21 +132,13 @@ export default function Contact() {
 
   return (
     <section className="contact-section container">
+      <ContactWaves />
       <div className="contact-layout">
       <div className="contact-main">
       <div className="contact-head">
         <p className="kicker">Get in touch</p>
         <h1>Questions? <span className="squiggle-underline">We're here.</span></h1>
         <p className="sub contact-sub">Send us a chat, suggestions, bugs, or anything on your mind!</p>
-      </div>
-
-      <div className="contact-symbol-band" aria-hidden="true">
-        <SymbolField
-          rows={5} cols={26}
-          opacityRange={[0.16, 0.24]}
-          fontSizeRange={[20, 30]}
-          colors={['var(--symbol-tan)', 'var(--cover-dark)', 'var(--ribbon)', 'var(--navy)', '#5C3A1E', 'var(--gold)']}
-        />
       </div>
 
       {status === 'success' ? (
