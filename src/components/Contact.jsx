@@ -14,42 +14,22 @@ function ContactWaves() {
     <div className="contact-waves" aria-hidden="true">
       <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <filter id="cw-soft" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="20" />
-          </filter>
-          <filter id="cw-soft-dots" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="3" />
-          </filter>
-          <linearGradient id="cw-a" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#F9B36E" />
-            <stop offset="1" stopColor="#E8702A" />
+          <linearGradient id="cw-l" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#EE8A3F" stopOpacity=".4" />
+            <stop offset="1" stopColor="#F6B676" stopOpacity="0" />
           </linearGradient>
-          <linearGradient id="cw-b" x1="1" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#F7A55B" />
-            <stop offset="1" stopColor="#F2C48F" />
+          <linearGradient id="cw-r" x1="1" y1="0" x2="0" y2="0">
+            <stop offset="0" stopColor="#EE8A3F" stopOpacity=".4" />
+            <stop offset="1" stopColor="#F6B676" stopOpacity="0" />
           </linearGradient>
         </defs>
-        <g opacity=".6" filter="url(#cw-soft)">
-          <path d="M0,0 L170,0 C400,70 520,270 400,450 C300,600 420,760 340,900 L0,900Z" fill="#F8C690" opacity=".5" />
-          <path d="M0,0 C260,40 330,220 250,380 C170,540 300,700 190,900 L0,900Z" fill="url(#cw-a)" opacity=".75" />
-          <path d="M0,0 C140,60 180,200 120,330 C70,450 140,620 70,900 L0,900Z" fill="#E8702A" opacity=".35" />
-          <path d="M1600,0 L1380,0 C1180,80 1110,260 1230,420 C1330,560 1190,720 1270,900 L1600,900Z" fill="#F8C690" opacity=".5" />
-          <path d="M1600,0 C1340,60 1280,240 1380,400 C1480,560 1330,700 1430,900 L1600,900Z" fill="url(#cw-b)" opacity=".8" />
-          <path d="M1600,0 C1470,90 1440,230 1500,360 C1550,470 1480,640 1530,900 L1600,900Z" fill="#E8702A" opacity=".35" />
-          <path d="M-100,960 C300,780 760,900 1150,820 S1500,860 1700,800 L1700,1000 L-100,1000Z" fill="#F4A25C" opacity=".55" />
-        </g>
-        <g fill="#E8702A" opacity=".45" filter="url(#cw-soft-dots)">
-          <circle cx="62" cy="230" r="13" />
-          <circle cx="118" cy="690" r="14" />
-          <circle cx="1530" cy="120" r="14" />
-          <circle cx="1472" cy="300" r="8" />
-          <circle cx="1488" cy="660" r="12" />
-        </g>
-        <g fill="#B5541C" opacity=".3" fontFamily="Georgia, 'Times New Roman', serif" fontStyle="italic" fontSize="30">
-          <text x="10" y="112" transform="rotate(-5 10 112)">ΔG = ΔH − TΔS</text>
-          <text x="40" y="470" transform="rotate(-6 40 470)">pV = nRT</text>
-          <text x="1400" y="190" transform="rotate(5 1400 190)">∇²φ = 0</text>
-          <text x="1470" y="470" transform="rotate(-4 1470 470)">F = ma</text>
+        <path d="M0,0 L330,0 C480,150 330,330 400,520 C450,660 380,800 430,900 L0,900Z" fill="url(#cw-l)" />
+        <path d="M0,0 L180,0 C300,170 190,330 250,520 C290,660 230,800 270,900 L0,900Z" fill="url(#cw-l)" />
+        <path d="M1600,0 L1270,0 C1120,150 1270,330 1200,520 C1150,660 1220,800 1170,900 L1600,900Z" fill="url(#cw-r)" />
+        <path d="M1600,0 L1420,0 C1300,170 1410,330 1350,520 C1310,660 1370,800 1330,900 L1600,900Z" fill="url(#cw-r)" />
+        <g fill="#B5541C" opacity=".3" fontFamily="Georgia, 'Times New Roman', serif" fontStyle="italic" fontSize="26">
+          <text x="70" y="520" transform="rotate(-5 70 520)">pV = nRT</text>
+          <text x="1380" y="230" transform="rotate(4 1380 230)">F = ma</text>
         </g>
       </svg>
     </div>

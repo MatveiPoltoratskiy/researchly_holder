@@ -1466,54 +1466,38 @@ h1{
 /* form pinned left, founder card on the right */
 .contact-layout{
   position:relative; z-index:2;
-  display:grid; grid-template-columns: minmax(0,720px) minmax(0,500px);
-  justify-content:space-between; align-items:center; gap:56px;
+  display:grid; grid-template-columns: minmax(0,720px) minmax(0,460px);
+  justify-content:space-between; align-items:start; gap:56px;
 }
 .contact-main{ min-width:0; }
-.founders{ position:relative; padding-bottom:170px; }
-.founder{
-  position:relative; z-index:2; text-align:center;
-  animation: content-in .8s ease-out .3s both;
+/* Matvei's card on top at full column width, Victor's smaller one tucked diagonally below
+   and to the right (grid, so it scales with the column instead of fixed offsets) */
+.founders{
+  display:grid; grid-template-columns: 38% 62%; align-items:start;
+  max-width:460px; margin-left:auto;
 }
+.founder{ text-align:left; animation: content-in .8s ease-out .3s both; }
+.founder:first-child{ grid-column:1 / -1; }
+.founder--small{
+  grid-column:2; position:relative; z-index:2;
+  margin-top:-27%; /* overlaps the corner of Matvei's frame, clear of his caption */
+}
+/* the image itself wears the rounded orange stroke: a cream mat, then the stroke */
 .founder-frame{
   position:relative; overflow:hidden;
-  aspect-ratio: 4 / 5; border-radius:36px;
-  border:2px solid rgba(232,112,42,.7);
-  background: linear-gradient(160deg, #FFEBD6 0%, #FCD9B4 100%);
-  box-shadow: 0 26px 50px -28px rgba(169,79,30,.5), 0 0 0 10px rgba(248,170,100,.22), 0 0 90px -10px rgba(232,112,42,.55);
-  display:flex; align-items:center; justify-content:center;
+  aspect-ratio: 4 / 5; border-radius:32px;
+  border:3px solid #E8702A; padding:8px; background:#FFF8EE;
+  box-shadow: 0 18px 34px -20px rgba(60,28,10,.35);
 }
-.founder-symbols{ position:absolute; inset:0; z-index:0; }
-/* SymbolField hides itself under 900px sitewide; the frame is the whole point here */
-.founder-symbols .symbol-field{ display:block; }
-.founder-photo{
-  position:relative; z-index:1;
-  width:68%; height:auto; border-radius:22px;
-  border:3px solid #FFF6EC;
-  box-shadow: 0 28px 38px -14px rgba(60,28,10,.5), 0 10px 14px -6px rgba(60,28,10,.3);
-  animation: founder-float 6s ease-in-out infinite;
-}
-@keyframes founder-float{
-  0%,100%{ transform: translateY(0) rotate(-1deg); }
-  50%{ transform: translateY(-9px) rotate(1deg); }
-}
-@media (prefers-reduced-motion: reduce){ .founder-photo{ animation:none; } }
+.founder--small .founder-frame{ border-radius:28px; box-shadow: 0 0 0 6px #F5E9D3, 0 18px 34px -20px rgba(60,28,10,.35); }
+.founder-photo{ display:block; width:100%; height:100%; object-fit:cover; border-radius:22px; }
+.founder--small .founder-photo{ border-radius:19px; }
 .founder-name{
-  margin:18px 0 0; font-family: var(--font-title, "Plus Jakarta Sans", system-ui, sans-serif);
-  font-size:24px; font-weight:700; color: var(--navy); letter-spacing:-.01em; text-align:left;
+  margin:14px 0 0; font-family: var(--font-title, "Plus Jakarta Sans", system-ui, sans-serif);
+  font-size:22px; font-weight:700; color: var(--navy); letter-spacing:-.01em;
 }
-.founder-role{
-  margin:2px 0 0; font-family:"Inter",system-ui,sans-serif;
-  font-size:15px; font-weight:400; color: var(--navy-soft); text-align:left;
-}
-/* Victor's card: same design, smaller, tucked diagonally off the bottom-right corner of
-   Matvei's (overlapping it) so Matvei's card keeps its full size and position */
-.founder--small{
-  position:absolute; z-index:3; width:52%; top:66%; right:-30px;
-  filter: drop-shadow(0 18px 22px rgba(60,28,10,.28));
-}
-.founder--small .founder-frame{ border-radius:28px; }
-.founder--small .founder-name{ font-size:21px; }
+.founder-role{ margin:1px 0 0; font-family:"Inter",system-ui,sans-serif; font-size:15px; color: var(--navy-soft); }
+.founder--small .founder-name{ font-size:19px; }
 .founder--small .founder-role{ font-size:14px; }
 .founder-photo--initial{
   aspect-ratio: 4 / 5; display:flex; align-items:center; justify-content:center;
@@ -1522,8 +1506,7 @@ h1{
 }
 @media (max-width:980px){
   .contact-layout{ grid-template-columns:minmax(0,1fr); gap:44px; }
-  .founders{ max-width:380px; margin:0 auto; }
-  .founder--small{ right:-8px; }
+  .founders{ margin:0 auto; max-width:380px; }
 }
 .contact-head{ position:relative; z-index:2; max-width:none; animation: content-in .8s ease-out .1s both; }
 .squiggle-underline{
@@ -1554,8 +1537,7 @@ h1{
   box-shadow:
     0 30px 60px -28px rgba(30,37,64,.28),
     0 4px 14px -6px rgba(30,37,64,.12),
-    0 0 0 10px rgba(248,170,100,.22),
-    0 0 110px -10px rgba(232,112,42,.5);
+    0 0 0 1px rgba(232,112,42,.18);
   animation: content-in .8s ease-out .22s both;
 }
 
