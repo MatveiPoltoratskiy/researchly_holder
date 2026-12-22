@@ -4588,3 +4588,10 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
 .ct-face figcaption span{ font-size:14px; }
 /* the rotating word's box is 1.2em tall inside a 1.12em line: drop it so its baseline matches the text around it */
 .ct-rot{ position:relative; top:.09em; }
+
+/* contact v6: Bitcount Prop Double (SIL Open Font License, free for commercial use) for the contact
+   headings: the chunky rounded-pixel look, loaded from Google Fonts in index.html */
+.ct-title, .ct-faces-title, .ct-kicker{ font-family:"Bitcount Prop Double", "Plus Jakarta Sans", system-ui, sans-serif; font-weight:700; font-synthesis:none; }
+.ct-title{ font-size: clamp(44px, 6vw, 96px); line-height:1.08; letter-spacing:0; }
+.ct-faces-title{ font-size: clamp(32px, 4.9vw, 76px); line-height:1.14; letter-spacing:0; }
+.ct-kicker{ font-size:15px; letter-spacing:.04em; }

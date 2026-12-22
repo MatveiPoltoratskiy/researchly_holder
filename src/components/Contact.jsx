@@ -205,7 +205,7 @@ export default function Contact() {
             Questions?
             <br />
             <span className="ct-underline">
-              Let&rsquo;s <em>talk.</em>
+              Let's <em>talk.</em>
             </span>
           </h1>
           <div className="ct-alt">
@@ -277,7 +277,7 @@ export default function Contact() {
 
       <div className="ct-faces">
         <Floaters strong />
-        <p className="ct-kicker">&mdash; The people</p>
+        <p className="ct-kicker">/ The people</p>
         <h2 className="ct-faces-title">
           A familiar face
           <br />
