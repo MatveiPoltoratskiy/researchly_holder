@@ -4342,30 +4342,31 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
 .founder--small .founder-frame{ box-shadow: 0 0 0 6px #F5E9D3, 5px 5px 0 6px var(--cover); }
 
 /* ---------- contact page, redesigned: dark panel + white form, then the faces ---------- */
-.ct{ padding: 18px 22px 90px; max-width:1500px; margin:0 auto; }
+.ct{ padding:0; max-width:none; margin:0; background:#fff; }
 .ct-panel{
   display:grid; grid-template-columns: minmax(0,1.05fr) minmax(0,.95fr); gap:48px; align-items:center;
-  background: var(--navy); border-radius:40px; padding:72px 72px 64px;
+  background:#0D0D0D; border-radius:0; min-height:80vh;
+  padding: clamp(56px,9vh,110px) clamp(24px,6vw,110px);
   animation: content-in .8s ease-out .1s both;
 }
 .ct-left{ display:flex; flex-direction:column; gap:36px; align-self:stretch; justify-content:center; }
 .ct-title{
-  margin:0; color:#FFF6EC; font-family: var(--font-title, "Plus Jakarta Sans", system-ui, sans-serif);
+  margin:0; color:#fff; font-family: var(--font-title, "Plus Jakarta Sans", system-ui, sans-serif);
   font-weight:700; font-size: clamp(52px, 6.6vw, 104px); line-height:.98; letter-spacing:-.035em;
 }
 .ct-title em{ font-style:italic; color: var(--cover-light); }
-.ct-alt{ display:flex; align-items:center; gap:12px; color:#FFF6EC; }
+.ct-alt{ display:flex; align-items:center; gap:12px; color:#fff; }
 .ct-alt p{ margin:0 8px 0 0; font-family:"Inter",system-ui,sans-serif; font-size:15px; line-height:1.35; }
 .ct-alt a:not(.ct-round){ color: var(--cover-light); text-decoration:underline; text-underline-offset:3px; font-weight:600; }
 .ct-round{
   width:46px; height:46px; border-radius:50%; border:0; cursor:pointer;
   display:inline-flex; align-items:center; justify-content:center;
-  background:#FFF6EC; color: var(--navy); transition: transform .15s ease, background-color .15s ease;
+  background:#fff; color:#111; transition: transform .15s ease, background-color .15s ease;
 }
-.ct-round:hover{ transform: translateY(-2px); background:#fff; }
+.ct-round:hover{ transform: translateY(-2px); background: var(--cover); color:#fff; }
 .ct-pill{
   align-self:flex-start; margin:20px 0 0; display:inline-flex; align-items:center; gap:12px;
-  padding:10px 18px 10px 14px; border-radius:16px; background: rgba(255,246,236,.1); color:#FFF6EC;
+  padding:10px 18px 10px 14px; border-radius:16px; background: rgba(255,255,255,.09); color:#fff;
   font-family:"Inter",system-ui,sans-serif;
 }
 .ct-pill strong{ font-size:22px; font-weight:600; letter-spacing:-.01em; }
@@ -4373,7 +4374,7 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
 .ct-pill-dot{ width:9px; height:9px; border-radius:50%; background:#3DD07F; align-self:flex-start; margin-top:4px; }
 
 .ct-card{
-  background:#fff; border-radius:26px; padding:40px 40px 36px; color: var(--navy);
+  background:#fff; border-radius:26px; padding:40px 40px 36px; color: #111111;
 }
 .ct-card-title{
   margin:0 0 22px; font-family: var(--font-title, "Plus Jakarta Sans", system-ui, sans-serif);
@@ -4381,18 +4382,18 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
 }
 .ct-topics{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
 .ct-topic{
-  font-family:"Inter",system-ui,sans-serif; font-size:13px; font-weight:600; color: var(--navy);
-  padding:6px 13px; border:1.5px solid rgba(30,37,64,.2); border-radius:999px; background:transparent; cursor:pointer;
+  font-family:"Inter",system-ui,sans-serif; font-size:13px; font-weight:600; color: #111111;
+  padding:6px 13px; border:1.5px solid rgba(17,17,17,.2); border-radius:999px; background:transparent; cursor:pointer;
   transition: background-color .15s ease, border-color .15s ease, color .15s ease;
 }
-.ct-topic:hover{ border-color: var(--navy); }
+.ct-topic:hover{ border-color: #111111; }
 .ct-topic.is-on{ background: var(--cover); border-color: var(--cover); color:#fff; }
-.ct-field{ display:block; padding-top:14px; border-bottom:1.5px solid rgba(30,37,64,.14); transition:border-color .15s ease; }
+.ct-field{ display:block; padding-top:14px; border-bottom:1.5px solid rgba(17,17,17,.14); transition:border-color .15s ease; }
 .ct-field:focus-within{ border-color: var(--cover); }
-.ct-field span{ display:block; font-family:"Inter",system-ui,sans-serif; font-size:12.5px; color: var(--navy-faint); }
+.ct-field span{ display:block; font-family:"Inter",system-ui,sans-serif; font-size:12.5px; color: rgba(17,17,17,.45); }
 .ct-field input, .ct-field textarea{
   display:block; width:100%; border:0; outline:0; background:transparent; resize:none;
-  font-family:"Inter",system-ui,sans-serif; font-size:16px; color: var(--navy); padding:7px 0 11px;
+  font-family:"Inter",system-ui,sans-serif; font-size:16px; color: #111111; padding:7px 0 11px;
 }
 .ct-submit{
   margin-top:26px; width:100%; display:inline-flex; align-items:center; justify-content:center; gap:10px;
@@ -4406,9 +4407,9 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
 .ct-error{ margin:12px 0 0; font-family:"Inter",system-ui,sans-serif; font-size:14px; font-weight:600; color: var(--cover-dark); }
 .ct-success{ display:flex; align-items:center; justify-content:center; min-height:380px; text-align:center; }
 
-.ct-faces{ padding:96px 0 0; text-align:center; }
+.ct-faces{ padding: clamp(72px,10vh,120px) 24px clamp(80px,11vh,130px); text-align:center; background:#fff; }
 .ct-faces-title{
-  margin:0 auto 56px; max-width:980px; color: var(--navy);
+  margin:0 auto 56px; max-width:980px; color: #111111;
   font-family: var(--font-title, "Plus Jakarta Sans", system-ui, sans-serif);
   font-weight:700; font-size: clamp(30px, 3.6vw, 46px); line-height:1.1; letter-spacing:-.025em;
 }
@@ -4417,14 +4418,28 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
 .ct-face{ margin:0; width:min(320px, 80vw); }
 /* solid, thick orange stroke (Canva-style selection frame), no glass, no blur */
 .ct-face-frame{
-  aspect-ratio:4 / 5; border:7px solid var(--cover); border-radius:30px; overflow:hidden; background:#FFF8EE;
+  aspect-ratio:4 / 5; border:7px solid var(--cover); border-radius:30px; overflow:hidden; background:#fff;
 }
 .ct-face-frame img{ display:block; width:100%; height:100%; object-fit:cover; }
 .ct-face figcaption{
-  margin-top:16px; font-family: Arial, Helvetica, sans-serif; font-style:italic; font-size:17px; color: var(--navy);
+  margin-top:16px; font-family: Arial, Helvetica, sans-serif; font-style:italic; font-size:17px; color: #111111;
 }
+/* slim orange ticker under the panel */
+.ct-ticker{ background: var(--cover); color:#111; overflow:hidden; white-space:nowrap; padding:14px 0; }
+.ct-ticker-track{ display:inline-flex; gap:0; animation: ct-ticker 34s linear infinite; will-change: transform; }
+.ct-ticker-track span{
+  font-family: var(--font-title, "Plus Jakarta Sans", system-ui, sans-serif); font-weight:700;
+  font-size:clamp(16px,1.6vw,22px); letter-spacing:-.01em; padding-right:44px;
+}
+@keyframes ct-ticker{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+@media (prefers-reduced-motion: reduce){ .ct-ticker-track{ animation:none; } }
 @media (max-width:980px){
-  .ct-panel{ grid-template-columns:minmax(0,1fr); padding:44px 26px 28px; gap:36px; border-radius:30px; }
+  .ct-panel{ grid-template-columns:minmax(0,1fr); padding:48px 22px 40px; gap:36px; min-height:0; }
   .ct-card{ padding:30px 24px 28px; }
   .ct-faces-row{ gap:28px; }
 }
+/* body reserves 66px under the fixed nav, which is ~55px tall: close the cream sliver so the dark panel meets the nav */
+@media (min-width:561px){ .ct{ margin-top:-11px; } }
+/* body is a flex column: without this the ticker's non-wrapping text widened .ct past the viewport on phones */
+.ct{ width:100%; min-width:0; overflow-x:clip; }
+.ct-left, .ct-card{ min-width:0; }

@@ -187,6 +187,18 @@ export default function Contact() {
         )}
       </div>
 
+      <div className="ct-ticker" aria-hidden="true">
+        <div className="ct-ticker-track">
+          {[0, 1].map((n) => (
+            <span key={n} style={{ display: 'inline-flex' }}>
+              {Array.from({ length: 6 }).map((_, i) => (
+                <span key={i}>Questions &middot; Bugs &middot; Ideas &middot; Say hi &middot;</span>
+              ))}
+            </span>
+          ))}
+        </div>
+      </div>
+
       <div className="ct-faces">
         <h2 className="ct-faces-title">Bringing a familiar face <em>through the screen.</em></h2>
         <div className="ct-faces-row">
