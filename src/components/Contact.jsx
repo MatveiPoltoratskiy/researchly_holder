@@ -8,13 +8,6 @@ const EMAIL = 'researchlybiz@gmail.com'
 
 const initialForm = { name: '', email: '', message: '' }
 
-// quick-pick chips: the server still wants a subject, so the chosen topic becomes it
-const TOPICS = [
-  { id: 'question', label: 'A question', subject: 'A question' },
-  { id: 'bug', label: 'Something broke', subject: 'Something broke' },
-  { id: 'idea', label: 'An idea', subject: 'An idea' },
-  { id: 'hi', label: 'Just saying hi', subject: 'Just saying hi' },
-]
 const DEFAULT_SUBJECT = 'General message'
 
 // the scrolling strip: lighthearted, a little relatable, still lab-adjacent. Reshuffled every
@@ -40,6 +33,59 @@ function shuffle(list) {
     ;[a[i], a[j]] = [a[j], a[i]]
   }
   return a
+}
+
+// "Leave us [a question | a bug | ...]": width follows whichever word is showing, so the rest
+// of the sentence slides in with it instead of leaving a gap
+const ROT_WORDS = ['a question', 'a bug', 'an idea', 'a hello']
+const ROT_LOOP = [...ROT_WORDS, ROT_WORDS[0]]
+function RotWord() {
+  const [step, setStep] = useState(0)
+  const [animated, setAnimated] = useState(true)
+  const [width, setWidth] = useState(null)
+  const refs = useRef([])
+
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const t = setInterval(() => setStep((n) => n + 1), 2600)
+    return () => clearInterval(t)
+  }, [])
+  useEffect(() => {
+    const measure = () => {
+      const el = refs.current[step]
+      // offsetWidth, not getBoundingClientRect: this page sits inside the .compact-page `zoom`
+      // wrapper, and the rect comes back in zoomed pixels (12% too small for a CSS width).
+      // +7px because bold glyphs can paint a hair past their layout box.
+      if (el) setWidth(el.offsetWidth + 7)
+    }
+    measure()
+    // the bold face can finish loading after first paint and change the word's width: follow it
+    const el = refs.current[step]
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [step])
+  useEffect(() => {
+    if (step !== ROT_LOOP.length - 1) return
+    // landed on the duplicate of the first word: once the slide ends, snap back with no transition
+    const t = setTimeout(() => {
+      setAnimated(false)
+      setStep(0)
+      requestAnimationFrame(() => requestAnimationFrame(() => setAnimated(true)))
+    }, 520)
+    return () => clearTimeout(t)
+  }, [step])
+
+  return (
+    <span className="ct-rot" style={width ? { width } : undefined} aria-hidden="true">
+      <span className="ct-rot-track" style={{ transform: `translateY(-${step * 1.2}em)`, transition: animated ? undefined : 'none' }}>
+        {ROT_LOOP.map((w, i) => (
+          <span key={i} ref={(el) => { refs.current[i] = el }}>{w}</span>
+        ))}
+      </span>
+    </span>
+  )
 }
 
 function Ticker() {
@@ -93,17 +139,12 @@ export default function Contact() {
   const [errorMsg, setErrorMsg] = useState('')
   const [hp, setHp] = useState('') // honeypot — see .hp-field in index.css for the full explanation
   const badgeRef = useRef(null)
-  const [topic, setTopic] = useState(null)
 
   useEffect(() => {
     if (status === 'success' && badgeRef.current) {
       burstConfetti(badgeRef.current, 34)
     }
   }, [status])
-
-  function pickTopic(t) {
-    setTopic(topic === t.id ? null : t.id)
-  }
 
   function updateField(field) {
     return (e) => {
@@ -118,7 +159,7 @@ export default function Contact() {
 
     const name = form.name.trim()
     const email = form.email.trim()
-    const subject = TOPICS.find((t) => t.id === topic)?.subject || DEFAULT_SUBJECT
+    const subject = DEFAULT_SUBJECT
     const message = form.message.trim()
 
     if (!name || !message) {
@@ -163,7 +204,9 @@ export default function Contact() {
           <h1 className="ct-title">
             Questions?
             <br />
-            Let&rsquo;s <em>talk.</em>
+            <span className="ct-underline">
+              Let&rsquo;s <em>talk.</em>
+            </span>
           </h1>
           <div className="ct-alt">
             <p>
@@ -199,28 +242,13 @@ export default function Contact() {
         ) : (
           <div className="ct-card">
             <h2 className="ct-card-title">
-              Leave us
-              <span className="ct-rot" aria-hidden="true">
-                <span className="ct-rot-track">
-                  <span>a question</span>
-                  <span>a bug</span>
-                  <span>an idea</span>
-                  <span>a hello</span>
-                  <span>a question</span>
-                </span>
-              </span>
-              <span className="sr-only">a note</span>
+              Leave us{' '}
+              <RotWord />
+              <span className="sr-only">a note</span>{' '}
               and we&rsquo;ll write back
             </h2>
             <form onSubmit={handleSubmit} noValidate>
               <input type="text" name="company" className="hp-field" tabIndex={-1} autoComplete="off" aria-hidden="true" value={hp} onChange={(e) => setHp(e.target.value)} />
-              <div className="ct-topics" role="group" aria-label="What is this about?">
-                {TOPICS.map((t) => (
-                  <button key={t.id} type="button" className={`ct-topic${topic === t.id ? ' is-on' : ''}`} aria-pressed={topic === t.id} onClick={() => pickTopic(t)} disabled={isSubmitting}>
-                    {t.label}
-                  </button>
-                ))}
-              </div>
               <label className="ct-field">
                 <span>Your name*</span>
                 <input type="text" autoComplete="name" value={form.name} onChange={updateField('name')} disabled={isSubmitting} required />

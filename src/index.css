@@ -4543,3 +4543,34 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
 .ct-alt a.ct-mailbtn{ color:#fff; text-decoration:none; }
 .ct-panel{ min-height: min(80vh, 760px); }
 .ct-face figcaption{ font-style:normal; font-family:inherit; font-size:inherit; }
+
+/* ===== contact v4: pixel headings, compact left column, rotating word hugs its neighbours ===== */
+.ct-title, .ct-faces-title, .ct-kicker{ font-family:"Pixelify Sans", var(--font-title, "Plus Jakarta Sans", system-ui, sans-serif); }
+.ct-title{ font-weight:700; font-size: clamp(46px, 6.4vw, 100px); line-height:1.02; letter-spacing:0; }
+.ct-title em, .ct-faces-title em{ font-style:normal; }
+.ct-underline{ position:relative; display:inline-block; padding-bottom:.12em; }
+.ct-underline::after{
+  content:""; position:absolute; left:1%; right:1%; bottom:-.06em; height:.22em;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 26' preserveAspectRatio='none'%3E%3Cpath d='M2,15 C18,4 32,24 48,13 C64,3 80,22 96,12 C112,3 128,21 144,11 C160,3 176,20 192,10 C208,3 224,19 240,10 C254,4 268,16 284,9 C290,7 294,8 298,7' fill='none' stroke='%23DD6B2E' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-size:100% 100%;
+}
+.ct-left{ gap:22px; }
+.ct-pill{ margin:0; }
+/* width is set from JS to the current word, so animate it */
+.ct-rot{ transition: width .35s ease; margin:0; vertical-align:bottom; }
+.ct-rot-track{ animation:none; transition: transform .5s cubic-bezier(.4,0,.2,1); }
+.ct-card-title{ white-space:nowrap; }
+@media (max-width:520px){ .ct-card-title{ white-space:normal; } }
+
+/* people section, zoomed out */
+.ct-faces{ padding: clamp(56px,8vh,90px) 24px clamp(64px,9vh,100px); }
+.ct-kicker{ font-size:14px; font-weight:500; letter-spacing:.04em; margin-bottom:12px; }
+.ct-faces-title{ font-weight:700; font-size: clamp(30px, 4.6vw, 66px); line-height:1.08; letter-spacing:0; margin-bottom:clamp(32px,5vh,56px); }
+.ct-faces-row{ gap:clamp(22px,3.4vw,48px); }
+.ct-face{ width:min(290px, 74vw); border-radius:34px; border-width:7px;
+  box-shadow: 0 0 0 5px #fff, 0 0 0 8px var(--cover), 0 32px 44px -18px rgba(169,79,30,.55), 0 14px 26px -8px rgba(21,21,21,.32); }
+.ct-face figcaption{ padding:56px 18px 16px; }
+.ct-face figcaption strong{ font-size:19px; }
+.ct-face figcaption span{ font-size:13px; }
+.ct-rot-track{ align-items:flex-start; }
+.ct-rot-track{ width:max-content; }
