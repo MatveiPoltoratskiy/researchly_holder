@@ -6,6 +6,16 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const initialForm = { name: '', email: '', subject: '', message: '' }
 
+// quick-pick chips above the form: tapping one fills the subject so a visitor can skip the
+// "what's this about?" blank-field problem
+const TOPICS = [
+  { id: 'question', label: 'A question', subject: 'A question' },
+  { id: 'bug', label: 'Something broke', subject: 'Something broke' },
+  { id: 'idea', label: 'An idea', subject: 'An idea' },
+  { id: 'hi', label: 'Just saying hi', subject: 'Just saying hi' },
+]
+const EMAIL = 'researchlybiz@gmail.com'
+
 // Flowing orange background for the contact page: soft translucent swooshes down both edges,
 // a handful of faint handwritten-style formulas and a few dots. Kept deliberately sparse and
 // low-opacity so it frames the form instead of competing with it.
@@ -59,6 +69,28 @@ export default function Contact() {
   const [errorMsg, setErrorMsg] = useState('')
   const [hp, setHp] = useState('') // honeypot — see .hp-field in index.css for the full explanation
   const badgeRef = useRef(null)
+  const [topic, setTopic] = useState(null)
+  const [copied, setCopied] = useState(false)
+
+  function pickTopic(t) {
+    const next = topic === t.id ? null : t.id
+    setTopic(next)
+    setForm((prev) => {
+      const wasPreset = TOPICS.some((x) => x.subject === prev.subject)
+      if (next) return { ...prev, subject: t.subject }
+      return wasPreset ? { ...prev, subject: '' } : prev
+    })
+  }
+
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(EMAIL)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1800)
+    } catch {
+      window.location.href = `mailto:${EMAIL}`
+    }
+  }
 
   useEffect(() => {
     if (status === 'success' && badgeRef.current) {
@@ -122,7 +154,7 @@ export default function Contact() {
       <div className="contact-layout">
       <div className="contact-main">
       <div className="contact-head">
-        <p className="kicker">Get in touch</p>
+        <p className="contact-status"><span className="contact-status-dot" aria-hidden="true" />We reply within a day</p>
         <h1>Questions? <span className="squiggle-underline">We're here.</span></h1>
         <p className="sub contact-sub">Send us a chat, suggestions, bugs, or anything on your mind!</p>
       </div>
@@ -159,6 +191,21 @@ export default function Contact() {
             value={hp}
             onChange={(e) => setHp(e.target.value)}
           />
+          <div className="contact-topics" role="group" aria-label="What is this about?">
+            <span className="contact-topics-label">This is about</span>
+            {TOPICS.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                className={`contact-topic${topic === t.id ? ' is-on' : ''}`}
+                aria-pressed={topic === t.id}
+                onClick={() => pickTopic(t)}
+                disabled={isSubmitting}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
           <div className="contact-grid">
             <div className="contact-field">
               <label htmlFor="contact-name">Name</label>
@@ -230,12 +277,18 @@ export default function Contact() {
             )}
           </div>
         </form>
-        <p className="contact-alt-email">*or contact: <a href="mailto:researchlybiz@gmail.com">researchlybiz@gmail.com</a></p>
+        <p className="contact-alt-email">
+          Rather email?
+          <button type="button" className="contact-copy" onClick={copyEmail}>
+            {copied ? 'Copied!' : EMAIL}
+          </button>
+        </p>
       </div>
       )}
       </div>
 
       <div className="founders">
+        <p className="founders-note">real people read every message</p>
         <Founder name="Matvei" role="Founder" photo="/assets/founder.jpg" />
         <Founder name="Victor" role="Head of engineering" photo="/assets/victor.jpg" small />
       </div>

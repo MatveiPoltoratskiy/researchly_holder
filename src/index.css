@@ -1477,7 +1477,7 @@ h1{
   max-width:460px; margin-left:auto;
 }
 .founder{ text-align:left; animation: content-in .8s ease-out .3s both; }
-.founder:first-child{ grid-column:1 / -1; }
+.founder:not(.founder--small){ grid-column:1 / -1; }
 .founder--small{
   grid-column:2; position:relative; z-index:2;
   margin-top:-27%; /* overlaps the corner of Matvei's frame, clear of his caption */
@@ -4296,3 +4296,47 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
   width: calc(100vw / var(--zoom, 1)); z-index:0; overflow:hidden; pointer-events:none;
 }
 .contact-waves svg{ display:block; width:100%; height:100%; }
+
+/* ---------- contact page: chunky, sticker-style pieces ---------- */
+.contact-status{
+  display:inline-flex; align-items:center; gap:8px; margin:0 0 14px;
+  padding:6px 12px; border:2px solid var(--navy); border-radius:999px; background:#FFF8EE;
+  font-family:"Inter",system-ui,sans-serif; font-size:13px; font-weight:700; color: var(--navy);
+}
+.contact-status-dot{ width:9px; height:9px; border-radius:50%; background:#2E9B5F; box-shadow:0 0 0 3px rgba(46,155,95,.2); }
+.contact-card{
+  border:2px solid var(--navy) !important;
+  box-shadow: 7px 7px 0 var(--cover) !important;
+}
+.contact-topics{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.contact-topics-label{ font-family:"Inter",system-ui,sans-serif; font-size:13px; font-weight:700; color: var(--navy-soft); margin-right:4px; }
+.contact-topic{
+  font-family:"Inter",system-ui,sans-serif; font-size:14px; font-weight:600; color: var(--navy);
+  padding:7px 14px; border:2px solid var(--navy); border-radius:999px; background:#FFF8EE; cursor:pointer;
+  transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease;
+}
+.contact-topic:hover{ transform: translateY(-1px) rotate(-1deg); box-shadow: 2px 2px 0 var(--navy); }
+.contact-topic.is-on{ background: var(--cover); color:#fff; box-shadow: 2px 2px 0 var(--navy); }
+.contact-topic:disabled{ opacity:.6; cursor:default; }
+.contact-input{ border-width:2px; border-color: rgba(30,37,64,.2); }
+.contact-input:focus{ border-color: var(--navy); box-shadow: 3px 3px 0 var(--cover); }
+.contact-submit{
+  border:2px solid var(--navy) !important; box-shadow: 4px 4px 0 var(--navy) !important;
+  transition: transform .1s ease, box-shadow .1s ease;
+}
+.contact-submit:hover{ transform: translate(-1px,-1px); box-shadow: 5px 5px 0 var(--navy) !important; }
+.contact-submit:active{ transform: translate(3px,3px); box-shadow: 1px 1px 0 var(--navy) !important; }
+.contact-alt-email{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.contact-copy{
+  font-family:"Inter",system-ui,sans-serif; font-size:13.5px; font-weight:700; color: var(--navy);
+  padding:4px 10px; border:2px dashed rgba(30,37,64,.45); border-radius:8px; background:transparent; cursor:pointer;
+}
+.contact-copy:hover{ border-style:solid; background:#FFF8EE; }
+.founders-note{
+  grid-column:1 / -1; justify-self:start; margin:0 0 14px; transform: rotate(-3deg);
+  padding:6px 12px; border:2px solid var(--navy); border-radius:12px; background:#FFE7A8;
+  font-family:"Inter",system-ui,sans-serif; font-size:13px; font-weight:700; color: var(--navy);
+  box-shadow: 3px 3px 0 var(--navy);
+}
+.founder-frame{ border-color: var(--navy); box-shadow: 6px 6px 0 var(--cover); }
+.founder--small .founder-frame{ box-shadow: 0 0 0 6px #F5E9D3, 5px 5px 0 6px var(--cover); }
