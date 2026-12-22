@@ -4586,3 +4586,5 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
 .ct-face figcaption{ padding:64px 22px 20px; }
 .ct-face figcaption strong{ font-size:22px; }
 .ct-face figcaption span{ font-size:14px; }
+/* the rotating word's box is 1.2em tall inside a 1.12em line: drop it so its baseline matches the text around it */
+.ct-rot{ position:relative; top:.09em; }
