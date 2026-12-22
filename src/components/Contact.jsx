@@ -1,20 +1,91 @@
 import { useEffect, useRef, useState } from 'react'
 import { submitContact } from '../lib/formSubmit'
 import { burstConfetti } from '../lib/confetti'
+import { usePauseAnimationsOffscreen } from '../lib/motion'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const EMAIL = 'researchlybiz@gmail.com'
 
-const initialForm = { name: '', email: '', subject: '', message: '' }
+const initialForm = { name: '', email: '', message: '' }
 
-// quick-pick chips above the form: tapping one fills the subject so a visitor can skip the
-// "what's this about?" blank-field problem
+// quick-pick chips: the server still wants a subject, so the chosen topic becomes it
 const TOPICS = [
   { id: 'question', label: 'A question', subject: 'A question' },
   { id: 'bug', label: 'Something broke', subject: 'Something broke' },
   { id: 'idea', label: 'An idea', subject: 'An idea' },
   { id: 'hi', label: 'Just saying hi', subject: 'Just saying hi' },
 ]
-const EMAIL = 'researchlybiz@gmail.com'
+const DEFAULT_SUBJECT = 'General message'
+
+// the scrolling strip: lighthearted, a little relatable, still lab-adjacent. Reshuffled every
+// time the strip loops around, so a visitor who lingers never sees the same order twice.
+const LINES = [
+  "What's on your mind?",
+  "What's for dinner? (Asking for science.)",
+  'Found a bug? Show us, we will squash it',
+  'Hypothesis: you have a great idea',
+  'Null hypothesis: nobody replies. Prove it wrong',
+  'Coffee first, then your question',
+  'Yes, a real human reads this',
+  'No silly questions, only unrun experiments',
+  'Tell us your wildest research idea',
+  'Sample size: you plus us',
+  'Lab notebook says: say hi',
+  'Stuck on where to start? Same.',
+]
+function shuffle(list) {
+  const a = [...list]
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
+}
+
+function Ticker() {
+  const ref = useRef(null)
+  const [lines, setLines] = useState(() => shuffle(LINES))
+  usePauseAnimationsOffscreen(ref)
+  // both halves of the track render the same list, so swapping the order at the loop point
+  // (when the transform wraps back to 0) is invisible
+  const group = (key) => (
+    <span className="ct-ticker-group" key={key}>
+      {lines.map((l) => (
+        <span key={l}>{l}</span>
+      ))}
+    </span>
+  )
+  return (
+    <div className="ct-ticker" ref={ref} aria-hidden="true">
+      <div className="ct-ticker-track" onAnimationIteration={() => setLines(shuffle(LINES))}>
+        {group('a')}
+        {group('b')}
+      </div>
+    </div>
+  )
+}
+
+// faint chemistry/physics symbols drifting in the background: fixed positions, CSS-only
+// transform animation (no timers), paused while scrolled out of view so it stays cheap
+const FLOATERS = [
+  ['H₂O', 6, 14, 0], ['ΔG', 17, 78, 2], ['π', 28, 26, 4], ['CO₂', 40, 88, 1], ['E = mc²', 52, 8, 3],
+  ['pV = nRT', 63, 70, 5], ['DNA', 74, 20, 2], ['λ', 84, 52, 0], ['NaCl', 92, 84, 4], ['∇²φ', 10, 46, 3],
+  ['F = ma', 34, 56, 1], ['Ω', 58, 38, 5], ['ATP', 80, 8, 2], ['CH₄', 46, 64, 4], ['Σ', 22, 6, 1], ['mRNA', 68, 92, 3],
+]
+// zone keeps the symbols in the margins so none ever sits on top of the headline/form/cards
+const IN_PANEL = ([, top, left]) => left > 52 || top < 13 || top > 84
+const IN_FACES = ([, top, left]) => left < 13 || left > 85 || top > 88
+function Floaters({ strong = false }) {
+  const ref = useRef(null)
+  usePauseAnimationsOffscreen(ref)
+  return (
+    <div className={`ct-floaters${strong ? ' is-strong' : ''}`} ref={ref} aria-hidden="true">
+      {FLOATERS.filter(strong ? IN_FACES : IN_PANEL).map(([t, top, left, delay], i) => (
+        <span key={i} style={{ top: `${top}%`, left: `${left}%`, animationDelay: `-${delay * 1.7}s`, animationDuration: `${8 + (i % 5)}s` }}>{t}</span>
+      ))}
+    </div>
+  )
+}
 
 export default function Contact() {
   const [form, setForm] = useState(initialForm)
@@ -23,33 +94,16 @@ export default function Contact() {
   const [hp, setHp] = useState('') // honeypot — see .hp-field in index.css for the full explanation
   const badgeRef = useRef(null)
   const [topic, setTopic] = useState(null)
-  const [copied, setCopied] = useState(false)
-
-  function pickTopic(t) {
-    const next = topic === t.id ? null : t.id
-    setTopic(next)
-    setForm((prev) => {
-      const wasPreset = TOPICS.some((x) => x.subject === prev.subject)
-      if (next) return { ...prev, subject: t.subject }
-      return wasPreset ? { ...prev, subject: '' } : prev
-    })
-  }
-
-  async function copyEmail() {
-    try {
-      await navigator.clipboard.writeText(EMAIL)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1800)
-    } catch {
-      window.location.href = `mailto:${EMAIL}`
-    }
-  }
 
   useEffect(() => {
     if (status === 'success' && badgeRef.current) {
       burstConfetti(badgeRef.current, 34)
     }
   }, [status])
+
+  function pickTopic(t) {
+    setTopic(topic === t.id ? null : t.id)
+  }
 
   function updateField(field) {
     return (e) => {
@@ -64,10 +118,10 @@ export default function Contact() {
 
     const name = form.name.trim()
     const email = form.email.trim()
-    const subject = form.subject.trim()
+    const subject = TOPICS.find((t) => t.id === topic)?.subject || DEFAULT_SUBJECT
     const message = form.message.trim()
 
-    if (!name || !subject || !message) {
+    if (!name || !message) {
       setStatus('error')
       setErrorMsg('Please fill out every field.')
       return
@@ -104,6 +158,7 @@ export default function Contact() {
   return (
     <section className="ct">
       <div className="ct-panel">
+        <Floaters />
         <div className="ct-left">
           <h1 className="ct-title">
             Questions?
@@ -116,21 +171,15 @@ export default function Contact() {
               <br />
               at <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
             </p>
-            <a className="ct-round" href={`mailto:${EMAIL}`} aria-label="Send an email">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M3.5 7l8.5 6 8.5-6" /></svg>
+            <a className="ct-mailbtn" href={`mailto:${EMAIL}`}>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M3.5 7l8.5 6 8.5-6" /></svg>
+              Email us
             </a>
-            <button type="button" className="ct-round" onClick={copyEmail} aria-label={copied ? 'Copied' : 'Copy email address'}>
-              {copied ? (
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-              ) : (
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5" /><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15" /></svg>
-              )}
-            </button>
           </div>
           <p className="ct-pill">
             <span className="ct-pill-dot" aria-hidden="true" />
-            <strong>24h</strong>
-            <small>usual time<br />to reply</small>
+            <strong>48h</strong>
+            <small>usual time to reply,<br />every one written by a human</small>
           </p>
         </div>
 
@@ -144,12 +193,25 @@ export default function Contact() {
                 </svg>
               </div>
               <h2 className="contact-success-title">Message sent!</h2>
-              <p className="contact-success-sub">We&rsquo;ll get back to you soon.</p>
+              <p className="contact-success-sub">A real person will write back within 48 hours.</p>
             </div>
           </div>
         ) : (
           <div className="ct-card">
-            <h2 className="ct-card-title">Leave us a note and we&rsquo;ll write back</h2>
+            <h2 className="ct-card-title">
+              Leave us
+              <span className="ct-rot" aria-hidden="true">
+                <span className="ct-rot-track">
+                  <span>a question</span>
+                  <span>a bug</span>
+                  <span>an idea</span>
+                  <span>a hello</span>
+                  <span>a question</span>
+                </span>
+              </span>
+              <span className="sr-only">a note</span>
+              and we&rsquo;ll write back
+            </h2>
             <form onSubmit={handleSubmit} noValidate>
               <input type="text" name="company" className="hp-field" tabIndex={-1} autoComplete="off" aria-hidden="true" value={hp} onChange={(e) => setHp(e.target.value)} />
               <div className="ct-topics" role="group" aria-label="What is this about?">
@@ -168,10 +230,6 @@ export default function Contact() {
                 <input type="email" inputMode="email" autoComplete="email" value={form.email} onChange={updateField('email')} disabled={isSubmitting} required />
               </label>
               <label className="ct-field">
-                <span>Subject*</span>
-                <input type="text" value={form.subject} onChange={updateField('subject')} disabled={isSubmitting} required />
-              </label>
-              <label className="ct-field">
                 <span>Your question*</span>
                 <textarea rows={3} value={form.message} onChange={updateField('message')} disabled={isSubmitting} required />
               </label>
@@ -187,28 +245,30 @@ export default function Contact() {
         )}
       </div>
 
-      <div className="ct-ticker" aria-hidden="true">
-        <div className="ct-ticker-track">
-          {[0, 1].map((n) => (
-            <span key={n} style={{ display: 'inline-flex' }}>
-              {Array.from({ length: 6 }).map((_, i) => (
-                <span key={i}>Questions &middot; Bugs &middot; Ideas &middot; Say hi &middot;</span>
-              ))}
-            </span>
-          ))}
-        </div>
-      </div>
+      <Ticker />
 
       <div className="ct-faces">
-        <h2 className="ct-faces-title">Bringing a familiar face <em>through the screen.</em></h2>
+        <Floaters strong />
+        <p className="ct-kicker">&mdash; The people</p>
+        <h2 className="ct-faces-title">
+          A familiar face
+          <br />
+          <em>through the screen.</em>
+        </h2>
         <div className="ct-faces-row">
-          <figure className="ct-face">
-            <div className="ct-face-frame"><img src="/assets/founder.jpg" alt="Matvei, founder of Researchly" width="800" height="1000" /></div>
-            <figcaption>Matvei, Founder</figcaption>
+          <figure className="ct-face" style={{ '--r': '-2.2deg', '--d': '0s' }}>
+            <img src="/assets/founder.jpg" alt="Matvei, founder of Researchly" width="800" height="1000" />
+            <figcaption>
+              <strong>Matvei</strong>
+              <span>Founder</span>
+            </figcaption>
           </figure>
-          <figure className="ct-face">
-            <div className="ct-face-frame"><img src="/assets/victor.jpg" alt="Victor, head of engineering at Researchly" width="800" height="1000" /></div>
-            <figcaption>Victor, Head of Engineering</figcaption>
+          <figure className="ct-face" style={{ '--r': '2.2deg', '--d': '-2.4s' }}>
+            <img src="/assets/victor.jpg" alt="Victor, head of engineering at Researchly" width="800" height="1000" />
+            <figcaption>
+              <strong>Victor</strong>
+              <span>Head of Engineering</span>
+            </figcaption>
           </figure>
         </div>
       </div>
