@@ -4340,3 +4340,91 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
 }
 .founder-frame{ border-color: var(--navy); box-shadow: 6px 6px 0 var(--cover); }
 .founder--small .founder-frame{ box-shadow: 0 0 0 6px #F5E9D3, 5px 5px 0 6px var(--cover); }
+
+/* ---------- contact page, redesigned: dark panel + white form, then the faces ---------- */
+.ct{ padding: 18px 22px 90px; max-width:1500px; margin:0 auto; }
+.ct-panel{
+  display:grid; grid-template-columns: minmax(0,1.05fr) minmax(0,.95fr); gap:48px; align-items:center;
+  background: var(--navy); border-radius:40px; padding:72px 72px 64px;
+  animation: content-in .8s ease-out .1s both;
+}
+.ct-left{ display:flex; flex-direction:column; gap:36px; align-self:stretch; justify-content:center; }
+.ct-title{
+  margin:0; color:#FFF6EC; font-family: var(--font-title, "Plus Jakarta Sans", system-ui, sans-serif);
+  font-weight:700; font-size: clamp(52px, 6.6vw, 104px); line-height:.98; letter-spacing:-.035em;
+}
+.ct-title em{ font-style:italic; color: var(--cover-light); }
+.ct-alt{ display:flex; align-items:center; gap:12px; color:#FFF6EC; }
+.ct-alt p{ margin:0 8px 0 0; font-family:"Inter",system-ui,sans-serif; font-size:15px; line-height:1.35; }
+.ct-alt a:not(.ct-round){ color: var(--cover-light); text-decoration:underline; text-underline-offset:3px; font-weight:600; }
+.ct-round{
+  width:46px; height:46px; border-radius:50%; border:0; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center;
+  background:#FFF6EC; color: var(--navy); transition: transform .15s ease, background-color .15s ease;
+}
+.ct-round:hover{ transform: translateY(-2px); background:#fff; }
+.ct-pill{
+  align-self:flex-start; margin:20px 0 0; display:inline-flex; align-items:center; gap:12px;
+  padding:10px 18px 10px 14px; border-radius:16px; background: rgba(255,246,236,.1); color:#FFF6EC;
+  font-family:"Inter",system-ui,sans-serif;
+}
+.ct-pill strong{ font-size:22px; font-weight:600; letter-spacing:-.01em; }
+.ct-pill small{ font-size:11px; line-height:1.25; opacity:.75; }
+.ct-pill-dot{ width:9px; height:9px; border-radius:50%; background:#3DD07F; align-self:flex-start; margin-top:4px; }
+
+.ct-card{
+  background:#fff; border-radius:26px; padding:40px 40px 36px; color: var(--navy);
+}
+.ct-card-title{
+  margin:0 0 22px; font-family: var(--font-title, "Plus Jakarta Sans", system-ui, sans-serif);
+  font-weight:500; font-size:30px; line-height:1.12; letter-spacing:-.02em;
+}
+.ct-topics{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
+.ct-topic{
+  font-family:"Inter",system-ui,sans-serif; font-size:13px; font-weight:600; color: var(--navy);
+  padding:6px 13px; border:1.5px solid rgba(30,37,64,.2); border-radius:999px; background:transparent; cursor:pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.ct-topic:hover{ border-color: var(--navy); }
+.ct-topic.is-on{ background: var(--cover); border-color: var(--cover); color:#fff; }
+.ct-field{ display:block; padding-top:14px; border-bottom:1.5px solid rgba(30,37,64,.14); transition:border-color .15s ease; }
+.ct-field:focus-within{ border-color: var(--cover); }
+.ct-field span{ display:block; font-family:"Inter",system-ui,sans-serif; font-size:12.5px; color: var(--navy-faint); }
+.ct-field input, .ct-field textarea{
+  display:block; width:100%; border:0; outline:0; background:transparent; resize:none;
+  font-family:"Inter",system-ui,sans-serif; font-size:16px; color: var(--navy); padding:7px 0 11px;
+}
+.ct-submit{
+  margin-top:26px; width:100%; display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  padding:17px 22px; border:0; border-radius:999px; cursor:pointer;
+  background: var(--cover); color:#fff; font-family:"Inter",system-ui,sans-serif; font-size:16px; font-weight:600;
+  transition: transform .12s ease, background-color .15s ease;
+}
+.ct-submit:hover{ background: var(--cover-dark); }
+.ct-submit:active{ transform: scale(.985); }
+.ct-submit:disabled{ opacity:.7; cursor:default; }
+.ct-error{ margin:12px 0 0; font-family:"Inter",system-ui,sans-serif; font-size:14px; font-weight:600; color: var(--cover-dark); }
+.ct-success{ display:flex; align-items:center; justify-content:center; min-height:380px; text-align:center; }
+
+.ct-faces{ padding:96px 0 0; text-align:center; }
+.ct-faces-title{
+  margin:0 auto 56px; max-width:980px; color: var(--navy);
+  font-family: var(--font-title, "Plus Jakarta Sans", system-ui, sans-serif);
+  font-weight:700; font-size: clamp(30px, 3.6vw, 46px); line-height:1.1; letter-spacing:-.025em;
+}
+.ct-faces-title em{ color: var(--cover); }
+.ct-faces-row{ display:flex; justify-content:center; gap:48px; flex-wrap:wrap; }
+.ct-face{ margin:0; width:min(320px, 80vw); }
+/* solid, thick orange stroke (Canva-style selection frame), no glass, no blur */
+.ct-face-frame{
+  aspect-ratio:4 / 5; border:7px solid var(--cover); border-radius:30px; overflow:hidden; background:#FFF8EE;
+}
+.ct-face-frame img{ display:block; width:100%; height:100%; object-fit:cover; }
+.ct-face figcaption{
+  margin-top:16px; font-family: Arial, Helvetica, sans-serif; font-style:italic; font-size:17px; color: var(--navy);
+}
+@media (max-width:980px){
+  .ct-panel{ grid-template-columns:minmax(0,1fr); padding:44px 26px 28px; gap:36px; border-radius:30px; }
+  .ct-card{ padding:30px 24px 28px; }
+  .ct-faces-row{ gap:28px; }
+}

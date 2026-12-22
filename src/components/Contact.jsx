@@ -16,53 +16,6 @@ const TOPICS = [
 ]
 const EMAIL = 'researchlybiz@gmail.com'
 
-// Flowing orange background for the contact page: soft translucent swooshes down both edges,
-// a handful of faint handwritten-style formulas and a few dots. Kept deliberately sparse and
-// low-opacity so it frames the form instead of competing with it.
-function ContactWaves() {
-  return (
-    <div className="contact-waves" aria-hidden="true">
-      <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <linearGradient id="cw-l" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="#EE8A3F" stopOpacity=".4" />
-            <stop offset="1" stopColor="#F6B676" stopOpacity="0" />
-          </linearGradient>
-          <linearGradient id="cw-r" x1="1" y1="0" x2="0" y2="0">
-            <stop offset="0" stopColor="#EE8A3F" stopOpacity=".4" />
-            <stop offset="1" stopColor="#F6B676" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <path d="M0,0 L330,0 C480,150 330,330 400,520 C450,660 380,800 430,900 L0,900Z" fill="url(#cw-l)" />
-        <path d="M0,0 L180,0 C300,170 190,330 250,520 C290,660 230,800 270,900 L0,900Z" fill="url(#cw-l)" />
-        <path d="M1600,0 L1270,0 C1120,150 1270,330 1200,520 C1150,660 1220,800 1170,900 L1600,900Z" fill="url(#cw-r)" />
-        <path d="M1600,0 L1420,0 C1300,170 1410,330 1350,520 C1310,660 1370,800 1330,900 L1600,900Z" fill="url(#cw-r)" />
-        <g fill="#B5541C" opacity=".3" fontFamily="Georgia, 'Times New Roman', serif" fontStyle="italic" fontSize="26">
-          <text x="70" y="520" transform="rotate(-5 70 520)">pV = nRT</text>
-          <text x="1380" y="230" transform="rotate(4 1380 230)">F = ma</text>
-        </g>
-      </svg>
-    </div>
-  )
-}
-
-// photo is optional: without one the frame shows the first initial until a portrait is added
-function Founder({ name, role, photo, small = false }) {
-  return (
-    <aside className={`founder${small ? ' founder--small' : ''}`} aria-label={role}>
-      <div className="founder-frame">
-        {photo ? (
-          <img className="founder-photo" src={photo} alt={`${name}, ${role} of Researchly`} width="800" height="1000" />
-        ) : (
-          <span className="founder-photo founder-photo--initial" aria-hidden="true">{name[0]}</span>
-        )}
-      </div>
-      <p className="founder-name">{name}</p>
-      <p className="founder-role">{role}</p>
-    </aside>
-  )
-}
-
 export default function Contact() {
   const [form, setForm] = useState(initialForm)
   const [status, setStatus] = useState('idle') // idle | submitting | success | error
@@ -149,149 +102,103 @@ export default function Contact() {
   const isSubmitting = status === 'submitting'
 
   return (
-    <section className="contact-section container">
-      <ContactWaves />
-      <div className="contact-layout">
-      <div className="contact-main">
-      <div className="contact-head">
-        <p className="contact-status"><span className="contact-status-dot" aria-hidden="true" />We reply within a day</p>
-        <h1>Questions? <span className="squiggle-underline">We're here.</span></h1>
-        <p className="sub contact-sub">Send us a chat, suggestions, bugs, or anything on your mind!</p>
-      </div>
-
-      {status === 'success' ? (
-        <div className="contact-card contact-card-success" role="status" aria-live="polite">
-          <div className="contact-success">
-            <div className="contact-success-badge-wrap" ref={badgeRef}>
-              <svg className="contact-success-badge" viewBox="0 0 80 80" aria-hidden="true">
-                <circle className="contact-success-ring" cx="40" cy="40" r="35" fill="none" stroke="currentColor" strokeWidth="5" />
-                <path className="contact-success-check" d="M24 41l11 11 21-23" fill="none" stroke="currentColor" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              <span className="contact-spark contact-spark-1" aria-hidden="true" />
-              <span className="contact-spark contact-spark-2" aria-hidden="true" />
-              <span className="contact-spark contact-spark-3" aria-hidden="true" />
-              <span className="contact-spark contact-spark-4" aria-hidden="true" />
-              <span className="contact-spark contact-spark-5" aria-hidden="true" />
-              <span className="contact-spark contact-spark-6" aria-hidden="true" />
-            </div>
-            <h2 className="contact-success-title">Message sent!</h2>
-            <p className="contact-success-sub">We'll get back to you soon.</p>
-          </div>
-        </div>
-      ) : (
-      <div className="contact-card">
-        <form className="contact-form" onSubmit={handleSubmit} noValidate>
-          <input
-            type="text"
-            name="company"
-            className="hp-field"
-            tabIndex={-1}
-            autoComplete="off"
-            aria-hidden="true"
-            value={hp}
-            onChange={(e) => setHp(e.target.value)}
-          />
-          <div className="contact-topics" role="group" aria-label="What is this about?">
-            <span className="contact-topics-label">This is about</span>
-            {TOPICS.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                className={`contact-topic${topic === t.id ? ' is-on' : ''}`}
-                aria-pressed={topic === t.id}
-                onClick={() => pickTopic(t)}
-                disabled={isSubmitting}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-          <div className="contact-grid">
-            <div className="contact-field">
-              <label htmlFor="contact-name">Name</label>
-              <input
-                id="contact-name"
-                className="contact-input"
-                type="text"
-                autoComplete="name"
-                placeholder="Your name"
-                value={form.name}
-                onChange={updateField('name')}
-                disabled={isSubmitting}
-                required
-              />
-            </div>
-            <div className="contact-field">
-              <label htmlFor="contact-email">Email</label>
-              <input
-                id="contact-email"
-                className="contact-input"
-                type="email"
-                inputMode="email"
-                autoComplete="email"
-                placeholder="you@email.com"
-                value={form.email}
-                onChange={updateField('email')}
-                disabled={isSubmitting}
-                required
-              />
-            </div>
-          </div>
-
-          <div className="contact-field">
-            <label htmlFor="contact-subject">Subject</label>
-            <input
-              id="contact-subject"
-              className="contact-input"
-              type="text"
-              placeholder="What's this about?"
-              value={form.subject}
-              onChange={updateField('subject')}
-              disabled={isSubmitting}
-              required
-            />
-          </div>
-
-          <div className="contact-field">
-            <label htmlFor="contact-message">Your question</label>
-            <textarea
-              id="contact-message"
-              className="contact-input contact-textarea"
-              placeholder="Ask us anything or share your thoughts…"
-              rows={5}
-              value={form.message}
-              onChange={updateField('message')}
-              disabled={isSubmitting}
-              required
-            />
-          </div>
-
-          <div className="contact-foot">
-            <button className="waitlist-submit contact-submit" type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Sending…' : 'Send message'}
+    <section className="ct">
+      <div className="ct-panel">
+        <div className="ct-left">
+          <h1 className="ct-title">
+            Questions?
+            <br />
+            Let&rsquo;s <em>talk.</em>
+          </h1>
+          <div className="ct-alt">
+            <p>
+              or email us
+              <br />
+              at <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+            </p>
+            <a className="ct-round" href={`mailto:${EMAIL}`} aria-label="Send an email">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M3.5 7l8.5 6 8.5-6" /></svg>
+            </a>
+            <button type="button" className="ct-round" onClick={copyEmail} aria-label={copied ? 'Copied' : 'Copy email address'}>
+              {copied ? (
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              ) : (
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5" /><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15" /></svg>
+              )}
             </button>
-            {status === 'error' && (
-              <p className="waitlist-status is-error" role="alert" aria-live="polite">
-                {errorMsg}
-              </p>
-            )}
           </div>
-        </form>
-        <p className="contact-alt-email">
-          Rather email?
-          <button type="button" className="contact-copy" onClick={copyEmail}>
-            {copied ? 'Copied!' : EMAIL}
-          </button>
-        </p>
-      </div>
-      )}
+          <p className="ct-pill">
+            <span className="ct-pill-dot" aria-hidden="true" />
+            <strong>24h</strong>
+            <small>usual time<br />to reply</small>
+          </p>
+        </div>
+
+        {status === 'success' ? (
+          <div className="ct-card ct-success" role="status" aria-live="polite">
+            <div className="contact-success">
+              <div className="contact-success-badge-wrap" ref={badgeRef}>
+                <svg className="contact-success-badge" viewBox="0 0 80 80" aria-hidden="true">
+                  <circle className="contact-success-ring" cx="40" cy="40" r="35" fill="none" stroke="currentColor" strokeWidth="5" />
+                  <path className="contact-success-check" d="M24 41l11 11 21-23" fill="none" stroke="currentColor" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
+              <h2 className="contact-success-title">Message sent!</h2>
+              <p className="contact-success-sub">We&rsquo;ll get back to you soon.</p>
+            </div>
+          </div>
+        ) : (
+          <div className="ct-card">
+            <h2 className="ct-card-title">Leave us a note and we&rsquo;ll write back</h2>
+            <form onSubmit={handleSubmit} noValidate>
+              <input type="text" name="company" className="hp-field" tabIndex={-1} autoComplete="off" aria-hidden="true" value={hp} onChange={(e) => setHp(e.target.value)} />
+              <div className="ct-topics" role="group" aria-label="What is this about?">
+                {TOPICS.map((t) => (
+                  <button key={t.id} type="button" className={`ct-topic${topic === t.id ? ' is-on' : ''}`} aria-pressed={topic === t.id} onClick={() => pickTopic(t)} disabled={isSubmitting}>
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+              <label className="ct-field">
+                <span>Your name*</span>
+                <input type="text" autoComplete="name" value={form.name} onChange={updateField('name')} disabled={isSubmitting} required />
+              </label>
+              <label className="ct-field">
+                <span>Email*</span>
+                <input type="email" inputMode="email" autoComplete="email" value={form.email} onChange={updateField('email')} disabled={isSubmitting} required />
+              </label>
+              <label className="ct-field">
+                <span>Subject*</span>
+                <input type="text" value={form.subject} onChange={updateField('subject')} disabled={isSubmitting} required />
+              </label>
+              <label className="ct-field">
+                <span>Your question*</span>
+                <textarea rows={3} value={form.message} onChange={updateField('message')} disabled={isSubmitting} required />
+              </label>
+              <button className="ct-submit" type="submit" disabled={isSubmitting}>
+                {isSubmitting ? 'Sending…' : 'Send message'}
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              </button>
+              {status === 'error' && (
+                <p className="ct-error" role="alert" aria-live="polite">{errorMsg}</p>
+              )}
+            </form>
+          </div>
+        )}
       </div>
 
-      <div className="founders">
-        <p className="founders-note">real people read every message</p>
-        <Founder name="Matvei" role="Founder" photo="/assets/founder.jpg" />
-        <Founder name="Victor" role="Head of engineering" photo="/assets/victor.jpg" small />
-      </div>
+      <div className="ct-faces">
+        <h2 className="ct-faces-title">Bringing a familiar face <em>through the screen.</em></h2>
+        <div className="ct-faces-row">
+          <figure className="ct-face">
+            <div className="ct-face-frame"><img src="/assets/founder.jpg" alt="Matvei, founder of Researchly" width="800" height="1000" /></div>
+            <figcaption>Matvei, Founder</figcaption>
+          </figure>
+          <figure className="ct-face">
+            <div className="ct-face-frame"><img src="/assets/victor.jpg" alt="Victor, head of engineering at Researchly" width="800" height="1000" /></div>
+            <figcaption>Victor, Head of Engineering</figcaption>
+          </figure>
+        </div>
       </div>
     </section>
   )
