@@ -4574,3 +4574,15 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
 .ct-face figcaption span{ font-size:13px; }
 .ct-rot-track{ align-items:flex-start; }
 .ct-rot-track{ width:max-content; }
+
+/* contact v5: lighter pixel weight, sizes back up */
+.ct-title{ font-weight:500; font-size: clamp(52px, 7.2vw, 112px); }
+.ct-faces-title{ font-weight:500; font-size: clamp(38px, 6vw, 88px); margin-bottom:clamp(40px,6vh,70px); }
+.ct-kicker{ font-weight:400; font-size:16px; }
+.ct-faces{ padding: clamp(64px,10vh,116px) 24px clamp(72px,11vh,124px); }
+.ct-faces-row{ gap:clamp(26px,4.2vw,60px); }
+.ct-face{ width:min(360px, 78vw); border-radius:40px; border-width:8px;
+  box-shadow: 0 0 0 6px #fff, 0 0 0 10px var(--cover), 0 38px 52px -20px rgba(169,79,30,.58), 0 16px 30px -9px rgba(21,21,21,.34); }
+.ct-face figcaption{ padding:64px 22px 20px; }
+.ct-face figcaption strong{ font-size:22px; }
+.ct-face figcaption span{ font-size:14px; }
