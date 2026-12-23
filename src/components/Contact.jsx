@@ -111,6 +111,14 @@ function Ticker() {
   )
 }
 
+// team cards: a missing photo renders the blank-face placeholder
+const PEOPLE = [
+  { name: 'Matvei', role: 'Founder', photo: '/assets/founder.jpg' },
+  { name: 'Victor', role: 'Head of Engineering', photo: '/assets/victor.jpg' },
+  { name: 'Georgine', role: 'Joining soon' },
+  { name: 'Mark', role: 'Joining soon' },
+]
+
 // faint chemistry/physics symbols drifting in the background: fixed positions, CSS-only
 // transform animation (no timers), paused while scrolled out of view so it stays cheap
 const FLOATERS = [
@@ -284,20 +292,22 @@ export default function Contact() {
           <em>through the screen.</em>
         </h2>
         <div className="ct-faces-row">
-          <figure className="ct-face" style={{ '--r': '-2.2deg', '--d': '0s' }}>
-            <img src="/assets/founder.jpg" alt="Matvei, founder of Researchly" width="800" height="1000" />
-            <figcaption>
-              <strong>Matvei</strong>
-              <span>Founder</span>
-            </figcaption>
-          </figure>
-          <figure className="ct-face" style={{ '--r': '2.2deg', '--d': '-2.4s' }}>
-            <img src="/assets/victor.jpg" alt="Victor, head of engineering at Researchly" width="800" height="1000" />
-            <figcaption>
-              <strong>Victor</strong>
-              <span>Head of Engineering</span>
-            </figcaption>
-          </figure>
+          {PEOPLE.map((p, i) => (
+            <figure className={`ct-face${p.photo ? '' : ' ct-face--blank'}`} key={p.name} style={{ '--r': `${i % 2 ? 2.2 : -2.2}deg`, '--d': `-${(i * 1.7).toFixed(1)}s` }}>
+              {p.photo ? (
+                <img src={p.photo} alt={`${p.name}, ${p.role} of Researchly`} width="800" height="1000" />
+              ) : (
+                <svg viewBox="0 0 100 125" aria-hidden="true" className="ct-blank">
+                  <circle cx="50" cy="46" r="21" />
+                  <path d="M10 125c0-30 18-46 40-46s40 16 40 46z" />
+                </svg>
+              )}
+              <figcaption>
+                <strong>{p.name}</strong>
+                <span>{p.role}</span>
+              </figcaption>
+            </figure>
+          ))}
         </div>
       </div>
     </section>
