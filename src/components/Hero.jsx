@@ -261,7 +261,7 @@ export default function Hero() {
       <div className="th-ground-cutoff" aria-hidden="true" />
 
       <div className="landscape-wrap">
-        <img className="scene-img scene-img--pixel" src="/assets/hero-scene-pixel.png" alt="" aria-hidden="true" />
+        <img className="scene-img scene-img--pixel" src="/assets/hero-scene-pixel2.png" alt="" aria-hidden="true" />
       </div>
     </div>
   )
