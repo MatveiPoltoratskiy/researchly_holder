@@ -115,8 +115,8 @@ function Ticker() {
 const PEOPLE = [
   { name: 'Matvei', role: 'Founder', photo: '/assets/founder.jpg' },
   { name: 'Victor', role: 'Head of Engineering', photo: '/assets/victor.jpg' },
-  { name: 'Georgine', role: 'Joining soon' },
-  { name: 'Mark', role: 'Joining soon' },
+  { name: 'Georgine', role: 'Outreach' },
+  { name: 'Mark', role: 'Program Support' },
 ]
 
 // faint chemistry/physics symbols drifting in the background: fixed positions, CSS-only
