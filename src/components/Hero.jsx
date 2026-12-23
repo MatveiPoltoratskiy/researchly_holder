@@ -42,7 +42,14 @@ function FlickerWord() {
     // +6px buffer: italic text's rightmost ink (especially with the text-stroke this font
     // gets) can paint slightly past its own layout box — without this, whichever word
     // happens to be widest gets its last letter shaved off by .th-word's overflow:hidden.
-    if (el) setWidth(el.getBoundingClientRect().width + 6)
+    if (!el) return
+    const measure = () => setWidth(el.getBoundingClientRect().width + 6)
+    measure()
+    // the headline face can finish loading after first paint and change the word's width: follow it
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
   }, [step])
 
   useEffect(() => {

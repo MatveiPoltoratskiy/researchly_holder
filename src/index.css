@@ -4615,3 +4615,11 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
 /* nudge the headline column a little toward the middle */
 .ct-left{ padding-left: clamp(0px, 4.5vw, 84px); }
 @media (max-width:980px){ .ct-left{ padding-left:0; } }
+
+/* hero headline experiment: pixel face at a lighter weight so the letters stay easy to read.
+   No italic exists in this face, so the rotating word is upright; the faux stroke is dropped. */
+.th-hero h1, .th-word-viewport em{
+  font-family:"Pixelify Sans", var(--font-title), system-ui, sans-serif; font-weight:500; -webkit-text-stroke:0; font-synthesis:none;
+}
+.th-hero h1{ font-size: clamp(28px, 3.1vw, 44px); line-height:1.3; letter-spacing:0; }
+.th-word{ font-style:normal; }
