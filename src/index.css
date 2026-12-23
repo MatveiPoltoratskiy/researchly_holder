@@ -4634,12 +4634,6 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 100%);
   mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 100%);
 }
-/* test2 scene has tall outlined mountains that reach the copy: a soft cream halo behind the center
-   column keeps the headline/subtitle/CTA readable without a visible box */
-@media (min-width:1181px){
-  .th-center{ position:relative; }
-  .th-center::before{
-    content:""; position:absolute; z-index:-1; inset:-34px -72px -10px; pointer-events:none;
-    background: radial-gradient(ellipse at 50% 46%, rgba(253,246,232,.94) 0%, rgba(253,246,232,.82) 42%, rgba(253,246,232,0) 74%);
-  }
-}
+
+/* a touch more color on the pixel scene */
+.scene-img--pixel{ filter: saturate(1.25) brightness(1.02); }
