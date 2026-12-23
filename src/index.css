@@ -4625,3 +4625,12 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
 .th-word{ font-style:normal; }
 /* hero headline: heavier weight (700 is Pixelify Sans's maximum) */
 .th-hero h1, .th-word-viewport em{ font-weight:700; }
+
+/* TEST 1: pixel-art scene. It is shorter (1918x820) than the old 16:9 scene, so instead of the old
+   margins (tuned to its height) the wrap is shifted down by exactly the height difference
+   (13.55vw - 95px) so the art's bottom edge still lands where the reviews strip begins. */
+.landscape-wrap:has(.scene-img--pixel){ margin-top: calc(9.15vw - 855px); margin-bottom: 4.4vw; }
+.scene-img--pixel{
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 100%);
+}
