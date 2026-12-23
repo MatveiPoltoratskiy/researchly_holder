@@ -4611,3 +4611,7 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
 .ct-blank{ position:absolute; inset:0; width:100%; height:100%; }
 .ct-blank circle, .ct-blank path{ fill:#F4B98C; }
 .ct-face--blank figcaption{ background: linear-gradient(to top, rgba(21,21,21,.55), rgba(21,21,21,0)); }
+
+/* nudge the headline column a little toward the middle */
+.ct-left{ padding-left: clamp(0px, 4.5vw, 84px); }
+@media (max-width:980px){ .ct-left{ padding-left:0; } }

@@ -285,11 +285,11 @@ export default function Contact() {
 
       <div className="ct-faces">
         <Floaters strong />
-        <p className="ct-kicker">/ The people</p>
+        <p className="ct-kicker">/ Hi, we're Researchly</p>
         <h2 className="ct-faces-title">
-          A familiar face
+          Meet the people
           <br />
-          <em>through the screen.</em>
+          <em>behind the screen.</em>
         </h2>
         <div className="ct-faces-row">
           {PEOPLE.map((p, i) => (
