@@ -6,7 +6,10 @@ import { useDeadlineReminders } from '../lib/deadlineReminders'
 import { deadlineCellLabel, countdownTargetDate } from '../lib/deadlineStatus'
 import { useDeadlineCountdown } from '../lib/useDeadlineCountdown'
 import CalendarPickerModal from './CalendarPickerModal'
-import { OpportunityCard, OpportunityDetailModal, recommendTagFor } from './OpportunityExplorer'
+import { OpportunityDetailModal } from './OpportunityExplorer'
+import { OrgLogo, iconForOrg } from './OrgLogo'
+import { FIELDS } from '../data/fields'
+import { levelRangeText } from '../lib/eligibility'
 import { loadProfile } from '../lib/profile'
 
 const OPP_BY_ID = new Map(CANADA_OPPORTUNITIES.map((o) => [o.id, o]))
@@ -109,12 +112,79 @@ function DeadlineCard({ o, reminders, onOpenDetail, onOpenCalendarPicker }) {
   )
 }
 
-/**
- * The "My Opportunities" pipeline page — a simple stacked list of saved opportunities
- * with a lightweight status filter, deliberately NOT a kanban board per the brief.
- * Reuses OpportunityCard/OpportunityDetailModal as-is so a saved card never drifts
- * visually out of sync with the main discovery page.
- */
+const FIELD_LABEL = Object.fromEntries(FIELDS.map((f) => [f.id, f.label]))
+
+// one row of the saved list: logo + program, interest, level, deadline, status picker, actions
+function SavedRow({ entry, saved, reminders, onOpenDetail }) {
+  const { o, status } = entry
+  const [open, setOpen] = useState(false)
+  const interest = FIELD_LABEL[o.focus[0]] || o.focus[0]
+  const remind = reminders.has(o.id)
+
+  return (
+    <div className={`mo-row ${open ? 'is-open' : ''}`}>
+      <div className="mo-row-main">
+        <button type="button" className="mo-cell mo-program" onClick={() => onOpenDetail(o.id)}>
+          <span className="mo-logo">
+            <OrgLogo org={o.org} url={o.url} iconId={iconForOrg(o.org)} />
+          </span>
+          <span className="mo-program-text">
+            <span className="mo-program-name">{o.name}</span>
+            <span className="mo-program-org">{o.org}</span>
+          </span>
+        </button>
+        <span className="mo-cell mo-interest" data-label="Interest">{interest}</span>
+        <span className="mo-cell mo-level" data-label="Level">{levelRangeText(o.levels) || 'Not listed'}</span>
+        <span className="mo-cell mo-deadline" data-label="Deadline">{deadlineCellLabel(o)}</span>
+        <span className="mo-cell mo-status" data-label="Status">
+          <select
+            value={status}
+            onChange={(e) => saved.setStatus(o.id, e.target.value)}
+            aria-label={`Status of ${o.name}`}
+            className={`mo-select is-${status}`}
+          >
+            {SAVE_STATUSES.map((st) => (
+              <option key={st.id} value={st.id}>{st.label}</option>
+            ))}
+          </select>
+        </span>
+        <span className="mo-cell mo-actions">
+          <button
+            type="button"
+            className={`mo-icon-btn ${remind ? 'is-on' : ''}`}
+            onClick={() => reminders.toggle(o.id)}
+            aria-pressed={remind}
+            aria-label={remind ? 'Stop tracking this deadline' : 'Track this deadline'}
+            title={remind ? 'Tracking deadline' : 'Track deadline'}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href={remind ? '#icon-bell-filled' : '#icon-bell'} /></svg>
+          </button>
+          <button type="button" className="mo-icon-btn" onClick={() => saved.remove(o.id)} aria-label="Remove from my list" title="Remove">
+            <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
+          </button>
+          <button type="button" className={`mo-icon-btn mo-chev ${open ? 'is-open' : ''}`} onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label="Show details">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
+          </button>
+        </span>
+      </div>
+      {open && (
+        <div className="mo-expand">
+          <p className="mo-blurb">{o.blurb}</p>
+          <div className="mo-facts">
+            <span>{o.paid ? (o.stipend ? `Pays $${o.stipend.toLocaleString()}` : 'Paid') : 'Unpaid'}</span>
+            <span>{o.cost === 0 ? 'Free to attend' : o.cost > 0 ? `Costs $${o.cost.toLocaleString()}` : 'Cost not confirmed'}</span>
+            {o.locationLabel && <span>{o.locationLabel}</span>}
+          </div>
+          <div className="mo-expand-actions">
+            <button type="button" className="mo-link" onClick={() => onOpenDetail(o.id)}>Full details</button>
+            {o.url && <a className="mo-link" href={o.url} target="_blank" rel="noreferrer">View program &rarr;</a>}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function MyOpportunities() {
   const saved = useSavedOpportunities()
   const reminders = useDeadlineReminders()
@@ -143,107 +213,114 @@ export default function MyOpportunities() {
       ? savedEntries
       : savedEntries.filter((entry) => entry.status === statusFilter)
 
+  const upcoming = deadlineEntries.filter((e) => {
+    const d = daysUntilTarget(e.o)
+    return d !== null && d >= 0
+  }).slice(0, 3)
+
   const detailOpportunity = detailId ? OPP_BY_ID.get(detailId) : null
   const reminderPickerOpportunity = reminderPickerId ? OPP_BY_ID.get(reminderPickerId) : null
+  const chips = [
+    ['all', 'All', saved.totalSaved],
+    ...SAVE_STATUSES.map((st) => [st.id, st.label, saved.countsByStatus[st.id] || 0]),
+    ['deadlines', 'Deadlines', reminders.totalReminders],
+  ]
 
   return (
-    <section className="opp-explorer opp-fixed-page myopp-page">
-      <div className="container opp-container opp-container--fill myopp-container">
-        <Link className="myopp-back-link" to="/opportunities">
-          <svg className="myopp-back-arrow" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-            <use href="#icon-arrow" />
-          </svg>
-          All opportunities
-        </Link>
+    <section className="mo-page">
+      <div className="mo-wrap">
+        <header className="mo-top">
+          <Link className="mo-brand" to="/">Researchly</Link>
+          <nav className="mo-nav">
+            <Link to="/opportunities">Explore</Link>
+            <span className="is-current">My list</span>
+          </nav>
+        </header>
 
-        <div className="opp-header myopp-header">
-          <h1 className="opp-heading myopp-heading">
-            My <span className="myopp-heading-accent">Opportunities</span>
-          </h1>
-          <p className="myopp-subtext">Keep track of the opportunities you're considering and applying to.</p>
-        </div>
+        <div className="mo-grid">
+          <div className="mo-main">
+            <h1 className="mo-title">My Opportunities</h1>
+            <p className="mo-sub">Your saved programs, all in one place.</p>
 
-        <div className="myopp-status-row">
-          <button
-            type="button"
-            className={`myopp-status-btn ${statusFilter === 'all' ? 'is-active' : ''}`}
-            onClick={() => setStatusFilter('all')}
-          >
-            All
-            <span className="myopp-status-count">{saved.totalSaved}</span>
-          </button>
-          {SAVE_STATUSES.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              className={`myopp-status-btn ${statusFilter === s.id ? 'is-active' : ''}`}
-              onClick={() => setStatusFilter(s.id)}
-            >
-              {s.label}
-              <span className="myopp-status-count">{saved.countsByStatus[s.id] || 0}</span>
-            </button>
-          ))}
-          <button
-            type="button"
-            className={`myopp-status-btn ${statusFilter === 'deadlines' ? 'is-active' : ''}`}
-            onClick={() => setStatusFilter('deadlines')}
-          >
-            Deadlines
-            <span className="myopp-status-count">{reminders.totalReminders}</span>
-          </button>
-        </div>
-
-        <div className="myopp-scroll">
-          {statusFilter === 'deadlines' ? (
-            deadlineEntries.length === 0 ? (
-              <div className="opp-empty">
-                No deadline reminders yet. Tap the bell icon on any opportunity to track it here.
+            {statusFilter === 'deadlines' ? (
+              deadlineEntries.length === 0 ? (
+                <div className="mo-empty">No deadlines tracked yet. Tap the bell on any program to follow its date.</div>
+              ) : (
+                <div className="deadline-list mo-deadlines">
+                  {deadlineEntries.map((entry) => (
+                    <DeadlineCard
+                      key={entry.id}
+                      o={entry.o}
+                      reminders={reminders}
+                      onOpenDetail={setDetailId}
+                      onOpenCalendarPicker={setReminderPickerId}
+                    />
+                  ))}
+                </div>
+              )
+            ) : visibleEntries.length === 0 ? (
+              <div className="mo-empty">
+                {saved.totalSaved === 0
+                  ? 'Nothing saved yet. Tap the bookmark on any program and it shows up here.'
+                  : 'Nothing with this status yet.'}
               </div>
             ) : (
-              <div className="deadline-list">
-                {deadlineEntries.map((entry) => (
-                  <DeadlineCard
-                    key={entry.id}
-                    o={entry.o}
-                    reminders={reminders}
-                    onOpenDetail={setDetailId}
-                    onOpenCalendarPicker={setReminderPickerId}
-                  />
+              <div className="mo-table" role="table">
+                <div className="mo-head" role="row">
+                  <span>Program</span><span>Interest</span><span>Level</span><span>Deadline</span><span>Status</span><span />
+                </div>
+                {visibleEntries.map((entry) => (
+                  <SavedRow key={entry.id} entry={entry} saved={saved} reminders={reminders} onOpenDetail={setDetailId} />
                 ))}
               </div>
-            )
-          ) : visibleEntries.length === 0 ? (
-            <div className="opp-empty">
-              {saved.totalSaved === 0
-                ? "You haven't saved any opportunities yet. Browse the list and tap Save on anything worth a second look."
-                : 'Nothing in this status yet.'}
+            )}
+
+            <Link className="mo-continue" to="/opportunities">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-arrow" transform="rotate(180 12 12)" /></svg>
+              Continue exploring
+            </Link>
+          </div>
+
+          <aside className="mo-side">
+            <h2 className="mo-side-title">Next deadlines</h2>
+            <p className="mo-side-sub">Tap the bell on a program to follow its date here.</p>
+            <div className="mo-bell" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="92" height="92" shapeRendering="crispEdges">
+                <rect x="7" y="1" width="2" height="1" fill="#C4511A" />
+                <rect x="6" y="2" width="4" height="1" fill="#E8702A" /><rect x="5" y="3" width="6" height="1" fill="#E8702A" />
+                <rect x="4" y="4" width="8" height="5" fill="#F4A24E" /><rect x="4" y="4" width="2" height="5" fill="#FFC98A" />
+                <rect x="3" y="9" width="10" height="2" fill="#F4A24E" /><rect x="2" y="11" width="12" height="1" fill="#E8702A" />
+                <rect x="7" y="12" width="2" height="2" fill="#C4511A" />
+              </svg>
             </div>
-          ) : (
-            <div className="opp-list myopp-list">
-              {visibleEntries.map((entry) => (
-                <OpportunityCard
-                  key={entry.id}
-                  o={entry.o}
-                  selected={false}
-                  onSelect={() => {}}
-                  onOpenDetail={setDetailId}
-                  recommendTag={recommendTagFor(entry.o)}
-                  saved={saved}
-                  reminders={reminders}
-                  mapContext={false}
-                  profile={profile}
-                />
+            {upcoming.length === 0 ? (
+              <p className="mo-none">No dates coming up.</p>
+            ) : (
+              <ul className="mo-upcoming">
+                {upcoming.map(({ o }) => (
+                  <li key={o.id}>
+                    <button type="button" onClick={() => setDetailId(o.id)}>
+                      <span className="mo-up-name">{o.name}</span>
+                      <span className="mo-up-date">{deadlineCellLabel(o)}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <h3 className="mo-chips-title">Your list</h3>
+            <div className="mo-chips">
+              {chips.map(([id, label, count]) => (
+                <button key={id} type="button" className={`mo-chip ${statusFilter === id ? 'is-on' : ''}`} onClick={() => setStatusFilter(id)}>
+                  {label}<b>{count}</b>
+                </button>
               ))}
             </div>
-          )}
-        </div>
 
-        <p className="myopp-privacy-note">
-          <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
-            <use href="#icon-lock" />
-          </svg>
-          Only you can see your saved opportunities.
-        </p>
+            <Link className="mo-cta" to="/opportunities">Find more programs</Link>
+            <p className="mo-private">Only you can see this list.</p>
+          </aside>
+        </div>
       </div>
 
       {detailOpportunity && (
