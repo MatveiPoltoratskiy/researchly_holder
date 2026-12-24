@@ -4693,3 +4693,13 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
 .th-map-screen{ display:block; width:100%; height:auto; }
 .th-flank--left .th-card-shell{ margin-left:clamp(20px,3.4vw,64px); }
 .th-phone--map .th-phone-status{ z-index:2; }
+
+/* hero headline v3: big, heavy and easy to read (brand face, not pixel); the pixel look stays on the scene, phones and button */
+.th-hero h1, .th-word-viewport em{
+  font-family: var(--font-title), "Plus Jakarta Sans", system-ui, sans-serif; font-weight:800; letter-spacing:-.025em; -webkit-text-stroke:0;
+}
+.th-hero h1{ font-size: clamp(40px, 4.7vw, 72px); line-height:1.1; }
+.th-word{ font-style:italic; }
+.th-sub{ max-width:520px; }
+.th-hero h1{ font-size: clamp(34px, 3.55vw, 54px); text-wrap:nowrap; }
+@media (max-width:900px){ .th-hero h1{ font-size: clamp(30px, 8vw, 44px); text-wrap:balance; } }
