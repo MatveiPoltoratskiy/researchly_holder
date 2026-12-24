@@ -4709,3 +4709,5 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
   text-shadow: 3px 3px 0 rgba(255,154,61,.55), 6px 6px 0 rgba(255,154,61,.28);
 }
 .th-word-viewport em{ text-shadow:none; }
+.th-sub{ max-width:440px; font-size:19px; }
+.th-sub{ max-width:540px; text-wrap:balance; }

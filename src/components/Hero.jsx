@@ -154,8 +154,7 @@ export default function Hero() {
             Leave with a research path.
           </h1>
           <p className="th-sub">
-            Answer a few questions about your interests, academic level, and goals. Researchly
-            helps you find research opportunities that actually fit you.
+            Answer 5 quick questions. Get research opportunities that fit you, always free for students.
           </p>
           <div className="th-cta-wrap">
             <span className="th-cta-pixel">
