@@ -1,44 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from '../lib/router'
-import { FIELD_BY_ID, DISPLAYED_FIELDS, FIELD_DISPLAY as FIELD_META } from '../data/fields'
+import { DISPLAYED_FIELDS, FIELD_DISPLAY as FIELD_META } from '../data/fields'
 import { searchCities } from '../data/worldCities'
-import { CANADA_OPPORTUNITIES } from '../data/canadaOpportunities'
-import { getTopMatches, explorerHandoffFromAnswers } from '../lib/matchOpportunities'
+import { explorerHandoffFromAnswers } from '../lib/matchOpportunities'
 import { setInterviewFilters } from '../lib/interviewHandoff'
+import { saveProfile, MAX_INTERESTS } from '../lib/profile'
 import { markInterviewDone } from '../lib/activityTracking'
-import { burstConfetti } from '../lib/confetti'
 import Glyph from './InterviewIcons'
-import InterviewLoading from './InterviewLoading'
-import InterviewMatches from './InterviewMatches'
 import SymbolField from './SymbolField'
 
-// Order follows the "hook them, then narrow" logic: interest questions first (field,
-// sub-focus, opportunity type) while curiosity is highest, then the harder eligibility
-// filters (level, location) once they're invested, then the finishing preference
-// questions (timeline, pay). This deliberately reverses the "hard filters first" instinct
-// in favor of engagement, since the product's whole pitch is "feels like a quiz, not a
-// form." Pay stays the literal last question per the brand brief ("a refinement filter,
-// not an eligibility one") — Timeline sits right before it as the other refinement.
-const TOTAL_STEPS = 8
-
-// steps where more than one answer legitimately applies, rendered as checkboxes plus a
-// bottom Continue button instead of auto-advancing on the first click
-const MULTI_SELECT_STEPS = new Set([2, 3])
-
-// DISPLAYED_FIELDS and FIELD_META (icon glyph + accent color per field) now live in
-// ../data/fields.js as DISPLAYED_FIELDS/FIELD_DISPLAY — moved there so the professor
-// finder's field-picker popup can reuse the exact same field tiles without importing
-// this whole module (and the ~330KB canadaOpportunities dataset that comes with it).
-
-// keyed by subfocus id (unique across every field, see data/fields.js). only tier-1
-// fields have subfocus lists today, so this only ever needs to cover those
-const SUBFOCUS_GLYPH = {
-  'molecular-cell': 'magnifier', genetics: 'dna', ecology: 'leaf', 'micro-immuno': 'microbe', 'comp-bio': 'laptop',
-  clinical: 'stethoscope', 'bench-medical': 'magnifier', 'public-health': 'globe', 'health-policy': 'clipboard', 'biomed-eng': 'wrench',
-  cognitive: 'brain', 'molecular-neuro': 'magnifier', 'comp-neuro': 'laptop', 'clinical-neuro': 'stethoscope',
-  organic: 'flask', biochem: 'dna', materials: 'cube', analytical: 'magnifier', 'comp-chem': 'laptop',
-  'ai-ml': 'robot', software: 'laptop', 'systems-security': 'lock', 'computational-science': 'barChart', theory: 'integralSymbol', robotics: 'robot',
-}
+// Discovery is two required decisions (interests, exact academic level) plus an OPTIONAL location
+// step, then straight to the explorer. Everything else (format, pay, timeline, experience) now
+// lives as filters inside the explorer, so nobody has to answer eight questions before seeing the
+// catalogue. The option lists below are still exported because the voice interview's parser reads
+// them.
+const TOTAL_STEPS = 3
+const STEP_LABELS = ['Interests', 'Academic level', 'Location (optional)']
 
 export const OPP_TYPES = [
   { id: 'research-internship', glyph: 'magnifier', label: 'Research internship', desc: 'Hands-on work in a real lab or research group' },
@@ -89,7 +66,6 @@ export const PAID_PREFS = [
   { id: 'doesnt-matter', glyph: 'either', label: "Doesn't matter", desc: 'Show me everything' },
 ]
 
-const STEP_LABELS = ['Field', 'Focus', 'Format', 'Level', 'Location', 'Experience', 'Timeline', 'Pay']
 
 // Location is meant to stay at city/zip granularity (see the "City or zip works" copy
 // below) — matching only needs that much precision, and a typed street address is both
@@ -107,86 +83,6 @@ function looksLikeStreetAddress(value) {
   return STREET_ADDRESS_RE.test(v) || ADDRESS_UNIT_RE.test(v)
 }
 
-function hasSubfocus(fieldId) {
-  return (FIELD_BY_ID[fieldId]?.subfocus?.length || 0) > 0
-}
-
-const DEFAULT_ANSWERS = {
-  field: null,
-  subfocus: [],
-  oppType: [],
-  level: null,
-  location: '',
-  locationCoords: null, // {lat, lon} when known (real geolocation), null for a typed city
-  remoteOnly: false,
-  experience: null,
-  applyStart: null, // ISO date string, or null if skipped ("I'm flexible on timing")
-  applyEnd: null,
-  paidPref: null,
-}
-
-// ---- small local date helpers for the Timeline step — no timezone library, everything
-// stays in the browser's local calendar month (a student picking "June" means their own
-// June, never a UTC-shifted neighbor) ----
-function toISODate(d) {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-function fromISODate(s) {
-  if (!s) return null
-  const [y, m, day] = s.split('-').map(Number)
-  return new Date(y, m - 1, day)
-}
-function startOfMonth(d) {
-  return new Date(d.getFullYear(), d.getMonth(), 1)
-}
-function addMonths(d, n) {
-  return new Date(d.getFullYear(), d.getMonth() + n, 1)
-}
-function daysInMonth(d) {
-  return new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()
-}
-const MONTH_NAMES = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-]
-
-// a grid of the next 12 months (this month included) — picking one sets
-// answers.applyStart/applyEnd to that month's first/last day, the same window shape
-// scoreOpportunity already checks a listing's deadline against. Replaced the old
-// drag-a-date-range calendar: a student planning when to apply thinks in months, not
-// specific days, and picking one tile is faster than dragging across a day grid.
-function MonthPicker({ selectedStartISO, onSelect }) {
-  const start = startOfMonth(new Date())
-  const months = Array.from({ length: 12 }, (_, i) => addMonths(start, i))
-  return (
-    <div className="interview-option-list interview-month-grid">
-      {months.map((m) => {
-        const iso = toISODate(m)
-        const selected = iso === selectedStartISO
-        return (
-          <button
-            type="button"
-            key={iso}
-            className={`interview-option-row interview-option-row--month ${selected ? 'is-selected' : ''}`}
-            onClick={() => onSelect(m)}
-          >
-            <span className="interview-option-label">
-              {MONTH_NAMES[m.getMonth()]} {m.getFullYear()}
-            </span>
-            <OptionCheck />
-          </button>
-        )
-      })}
-    </div>
-  )
-}
-
-// the trailing selection indicator for both row types below — a plain ring when
-// unchecked, a solid filled circle + white checkmark when selected. Previously this was
-// a single <use href="#icon-check"> that always drew the same ring+checkmark outline
-// regardless of state (only its color shifted subtly), which read as "the same circle
-// either way" at a glance — the whole point of these rows is scanning selection state
-// fast, so the two states now look structurally different, not just tinted differently.
 function OptionCheck() {
   return (
     <svg className="interview-option-check" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
@@ -194,32 +90,6 @@ function OptionCheck() {
       <circle className="interview-option-check-fill" cx="12" cy="12" r="9" fill="currentColor" />
       <path className="interview-option-check-mark" d="M8 12.5l2.6 2.6L16 9.5" fill="none" stroke="var(--cream)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
-  )
-}
-
-// shared tile used by steps 2/3 (grid) and 7 (vertical) — a glyph badge tinted by
-// whatever color it's given, inverting to a solid fill + white glyph once selected.
-// --field-color lives on the row itself (not just the inner emoji span) so every
-// descendant that references it — the emoji fill, the border, the check indicator —
-// resolves the same real color instead of some of them silently falling back to plain
-// orange (CSS custom properties only cascade downward, not up to a sibling/ancestor).
-function OptionRow({ glyph, color, label, desc, selected, onClick }) {
-  return (
-    <button
-      type="button"
-      className={`interview-option-row ${selected ? 'is-selected' : ''}`}
-      style={color ? { '--field-color': color } : undefined}
-      onClick={onClick}
-    >
-      <span className="interview-option-emoji">
-        <Glyph name={glyph} size={26} />
-      </span>
-      <span className="interview-option-main">
-        <span className="interview-option-label">{label}</span>
-        <span className="interview-option-desc">{desc}</span>
-      </span>
-      <OptionCheck />
-    </button>
   )
 }
 
@@ -244,89 +114,67 @@ function NumberRow({ num, label, desc, color, selected, onClick }) {
   )
 }
 
+
+// one tappable interest tile; the number badge shows pick order (1 = primary interest)
+function InterestTile({ f, order, disabled, onClick }) {
+  const meta = FIELD_META[f.id] || { glyph: 'magnifier', color: 'var(--cover)' }
+  return (
+    <button
+      type="button"
+      className={`interview-field-card ${order ? 'is-selected' : ''}`}
+      style={{ '--field-color': meta.color }}
+      aria-pressed={Boolean(order)}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      {order > 0 && <span className="interview-field-order" aria-label={order === 1 ? 'Primary interest' : `Interest ${order}`}>{order}</span>}
+      <span className="interview-field-icon">
+        <Glyph name={meta.glyph} size={28} />
+      </span>
+      <span className="interview-field-label">{f.label}</span>
+      <span className="interview-field-blurb">{f.blurb}</span>
+    </button>
+  )
+}
+
 export default function Interview() {
   const { navigate } = useRouter()
 
   const [step, setStep] = useState(1)
-  const [answers, setAnswers] = useState(DEFAULT_ANSWERS)
+  const [interests, setInterests] = useState([])
+  const [track, setTrack] = useState(null) // 'hs' | 'ugrad'
+  const [level, setLevel] = useState(null) // exact: hs-9 ... ugrad-4
+  const [location, setLocation] = useState('')
+  const [locationCoords, setLocationCoords] = useState(null)
   const [locationStatus, setLocationStatus] = useState('idle') // idle | loading | granted | denied | unsupported
-  const [locationConfirmed, setLocationConfirmed] = useState(false)
   const [locationTooSpecific, setLocationTooSpecific] = useState(false)
   const [suggestions, setSuggestions] = useState([])
   const [showSuggestions, setShowSuggestions] = useState(false)
-  // a single enum instead of two booleans — 'loading' and 'matches' being separate
-  // flags meant nothing prevented both being true (or "loading" staying stuck true
-  // forever once set, since nothing ever reset it back to false) at once
-  const [phase, setPhase] = useState('quiz') // quiz | loading | matches
+  const [finishing, setFinishing] = useState(false)
 
-  const locationCheckRef = useRef(null)
-  const advanceTimerRef = useRef(null)
-  const locationAdvanceTimerRef = useRef(null)
-  // tracks whichever geocode is currently in flight (typing/picking a city geocodes in
-  // the background, never blocking the quiz) so the matches screen's "see all matches"
-  // handoff can await it before navigating — otherwise locationCoords is still null at
-  // that moment and the opportunities map never gets a "you are here" pin
+  // a typed/picked city geocodes in the background; finishing awaits it (bounded) so the explorer
+  // map can still centre on the student
   const geocodePromiseRef = useRef(null)
 
-  function set(key, value) {
-    setAnswers((a) => ({ ...a, [key]: value }))
-  }
-
-  function goTo(n) {
-    setStep(Math.max(1, Math.min(TOTAL_STEPS + 1, n)))
-  }
-
-  // most fields (everything past the original tier-1 five) don't have a sub-focus list
-  // yet, so step 2 only exists for fields that have one, and back navigation from step 3
-  // needs to skip over it too
-  function goBack() {
-    if (step === 3 && !hasSubfocus(answers.field)) {
-      goTo(1)
-      return
-    }
-    goTo(step - 1)
-  }
-
-  // single-select steps advance automatically a beat after picking. feels like a quiz,
-  // not a form you have to confirm your way through
-  function selectAndAdvance(key, value, extra) {
-    clearTimeout(advanceTimerRef.current)
-    setAnswers((a) => ({ ...a, [key]: value, ...extra }))
-    advanceTimerRef.current = setTimeout(() => goTo(step + 1), 320)
-  }
-
-  // multi-select steps (Focus, Format) toggle in place, no auto-advance, since the whole
-  // point is picking more than one before continuing
-  function toggleMulti(key, value) {
-    setAnswers((a) => {
-      const current = a[key] || []
-      const next = current.includes(value) ? current.filter((v) => v !== value) : [...current, value]
-      return { ...a, [key]: next }
+  function toggleInterest(id) {
+    setInterests((cur) => {
+      if (cur.includes(id)) return cur.filter((x) => x !== id)
+      if (cur.length >= MAX_INTERESTS) return cur
+      return [...cur, id]
     })
   }
 
-  function handleFieldPick(fieldId) {
-    clearTimeout(advanceTimerRef.current)
-    setAnswers((a) => ({ ...a, field: fieldId, subfocus: [] }))
-    advanceTimerRef.current = setTimeout(() => goTo(hasSubfocus(fieldId) ? 2 : 3), 320)
+  function pickTrack(t) {
+    setTrack(t)
+    if (level && !level.startsWith(t === 'hs' ? 'hs' : 'ugrad')) setLevel(null)
   }
 
-  // fires the confetti + green check moment, and — for the explicit picks (an
-  // autocomplete suggestion, "remote only") — auto-advances shortly after, since those
-  // are already a deliberate click. Geolocation is different: it lands passively the
-  // instant permission is granted, before the student has actually looked at what it
-  // found, so that path (see requestLocation below) opts out of the auto-advance and
-  // waits for a real Continue click instead.
-  function confirmLocation(autoAdvance = true) {
-    setLocationConfirmed(true)
-    setShowSuggestions(false)
-    if (locationCheckRef.current) burstConfetti(locationCheckRef.current, 14)
-    clearTimeout(locationAdvanceTimerRef.current)
-    if (autoAdvance) {
-      locationAdvanceTimerRef.current = setTimeout(() => goTo(step + 1), 900)
-    }
+  function goBack() {
+    setStep((n) => Math.max(1, n - 1))
   }
 
+  // Location is explicit-action only: the browser permission prompt appears when the student
+  // presses "Use my location", never on entering the step.
   function requestLocation() {
     if (!navigator.geolocation) {
       setLocationStatus('unsupported')
@@ -336,6 +184,7 @@ export default function Interview() {
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         const { latitude, longitude } = pos.coords
+        let label = 'Current location'
         try {
           const res = await fetch(
             `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=10`,
@@ -345,59 +194,31 @@ export default function Interview() {
           const a = data?.address || {}
           const city = a.city || a.town || a.village || a.municipality || a.county
           const region = a.state || a.region || a.country
-          const label = [city, region].filter(Boolean).join(', ')
-          setAnswers((a) => ({ ...a, location: label || 'Current location', locationCoords: { lat: latitude, lon: longitude } }))
+          label = [city, region].filter(Boolean).join(', ') || label
         } catch {
-          setAnswers((a) => ({ ...a, location: 'Current location', locationCoords: { lat: latitude, lon: longitude } }))
+          // label stays generic
         }
+        setLocation(label)
+        setLocationCoords({ lat: latitude, lon: longitude })
         setLocationStatus('granted')
-        confirmLocation(false)
       },
       () => setLocationStatus('denied'),
       { timeout: 8000 }
     )
   }
 
-  // auto-request the moment this step is reached, so the browser's permission prompt
-  // shows up without the student having to find and press a button first. Skipped if a
-  // location is already known (e.g. carried over from a voice-prefilled interview) —
-  // otherwise navigating Back to this step after skipping past it would silently
-  // overwrite what was already captured with a fresh GPS prompt.
-  useEffect(() => {
-    if (step === 5 && locationStatus === 'idle' && !answers.remoteOnly && !answers.location.trim()) {
-      requestLocation()
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step])
-
   function handleLocationInputChange(value) {
-    // typing manually invalidates any coordinates a prior geolocation grant had set —
-    // otherwise a stale lat/lon would keep scoring distance against a city the student
-    // no longer typed
-    setAnswers((a) => ({ ...a, location: value, locationCoords: null }))
-    setLocationConfirmed(false)
+    // typing invalidates coordinates from an earlier geolocation grant
+    setLocation(value)
+    setLocationCoords(null)
+    setLocationStatus('idle')
     setLocationTooSpecific(looksLikeStreetAddress(value))
     const matches = searchCities(value)
     setSuggestions(matches)
     setShowSuggestions(matches.length > 0)
   }
 
-  // best-effort forward geocode via the same free, keyless Nominatim API already used for
-  // "use my location"'s reverse lookup — WORLD_CITIES itself is just plain city-name
-  // strings with no coordinates, so without this, a typed/picked city never carries a
-  // lat/lon into the interview→explorer handoff (map recentering, "closest fit first"
-  // sort, and the "it's close to you" match reason all silently no-op for anyone who
-  // types their city instead of granting GPS — which is likely most people). Guarded
-  // against a stale overwrite: only applies if the location field still matches what was
-  // geocoded, in case the student changed it again while the request was in flight.
-  // Returns the resolved {lat, lon} (or null) in addition to setAnswers-ing it, so a
-  // caller that awaits this directly (see the matches screen's onContinue below) can use
-  // the coordinates right away instead of re-reading `answers` — which, being a normal
-  // closure variable, would still be the stale pre-geocode value from whatever render
-  // created that closure, React state update or not.
   async function geocodeLocation(cityText) {
-    // bounded so a hung/slow request (Nominatim is a shared, unauthenticated public API)
-    // can never stall the matches screen's handoff indefinitely — see geocodePromiseRef
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), 4000)
     try {
@@ -409,108 +230,58 @@ export default function Interview() {
       const hit = data?.[0]
       if (!hit) return null
       const coords = { lat: parseFloat(hit.lat), lon: parseFloat(hit.lon) }
-      setAnswers((a) => (a.location === cityText ? { ...a, locationCoords: coords } : a))
+      setLocationCoords((cur) => cur || coords)
       return coords
     } catch {
-      // best-effort only — locationCoords just stays null, same as before this fix
-      return null
+      return null // best-effort: no coordinates just means no distance ranking
     } finally {
       clearTimeout(timeout)
     }
   }
 
   function pickSuggestion(city) {
-    setAnswers((a) => ({ ...a, location: city, locationCoords: null }))
+    setLocation(city)
+    setLocationCoords(null)
     setSuggestions([])
+    setShowSuggestions(false)
     setLocationTooSpecific(false)
-    confirmLocation()
     geocodePromiseRef.current = geocodeLocation(city)
   }
 
-  function handleLocationContinue(e) {
-    e.preventDefault()
-    if (locationTooSpecific) return
-    if (answers.location.trim() && !locationConfirmed) {
-      confirmLocation()
-      if (!answers.locationCoords) geocodePromiseRef.current = geocodeLocation(answers.location.trim())
-      return
-    }
-    goTo(step + 1)
-  }
-
-  function handleRemoteToggle(checked) {
-    setAnswers((a) => ({ ...a, remoteOnly: checked, ...(checked ? { location: '', locationCoords: null } : {}) }))
+  function clearLocation() {
+    setLocation('')
+    setLocationCoords(null)
+    setLocationStatus('idle')
     setLocationTooSpecific(false)
-    if (checked) {
-      confirmLocation()
-    } else {
-      setLocationConfirmed(false)
+    geocodePromiseRef.current = null
+  }
+
+  // hands the canonical profile to the explorer and goes there: no loading screen, no
+  // intermediate "top eight" gate
+  async function finish({ withLocation }) {
+    if (finishing || !level || interests.length === 0) return
+    setFinishing(true)
+    let coords = withLocation ? locationCoords : null
+    if (withLocation && !coords && location.trim() && !locationTooSpecific) {
+      coords = await (geocodePromiseRef.current || geocodeLocation(location.trim()))
     }
+    const profile = {
+      interests,
+      level,
+      location: withLocation && coords ? location.trim() : '',
+      locationCoords: coords || null,
+    }
+    saveProfile(profile)
+    markInterviewDone()
+    setInterviewFilters(explorerHandoffFromAnswers(profile))
+    navigate('/opportunities')
   }
 
-  // the last question hands off straight to the loading transition — no "see your
-  // matches" click required, no summary screen to stop at first
-  function finishInterview(value) {
-    clearTimeout(advanceTimerRef.current)
-    setAnswers((a) => ({ ...a, paidPref: value }))
-    advanceTimerRef.current = setTimeout(() => setPhase('loading'), 320)
-  }
-
-  const field = answers.field ? FIELD_BY_ID[answers.field] : null
-  const subfocusOptions = field?.subfocus || []
-  const isMultiStep = MULTI_SELECT_STEPS.has(step)
-
-  if (phase === 'loading') {
-    return (
-      <InterviewLoading
-        onDone={() => {
-          // one-time flag the roadmap's "Explore" stage reads to auto-check "Take the
-          // matching interview" — reaching real matches is the actual finish line, not
-          // just landing on the first question
-          markInterviewDone()
-          setPhase('matches')
-        }}
-      />
-    )
-  }
-
-  if (phase === 'matches') {
-    // computed once, right when this phase is entered — answers are settled by now, no
-    // need to re-score on every keystroke earlier in the flow
-    const matches = getTopMatches(CANADA_OPPORTUNITIES, answers, 8)
-    return (
-      <InterviewMatches
-        matches={matches}
-        onContinue={async () => {
-          // a typed/picked city geocodes in the background (see geocodePromiseRef) and
-          // is usually done well before a student finishes reading the matches screen,
-          // but wait for it here if it's still in flight — otherwise locationCoords is
-          // still null at the exact moment of handoff and the opportunities map never
-          // gets a "you are here" pin, even though the geocode succeeds moments later.
-          // Uses the promise's own resolved value rather than re-reading `answers` after
-          // the await, since `answers` here is just this render's closure — a setAnswers
-          // call inside geocodeLocation wouldn't retroactively update it.
-          let finalAnswers = answers
-          if (geocodePromiseRef.current) {
-            const coords = await geocodePromiseRef.current
-            if (coords && !finalAnswers.locationCoords) finalAnswers = { ...finalAnswers, locationCoords: coords }
-          }
-          // hands the same answers that scored these matches over to the explorer, so
-          // "see all your matches" actually opens pre-filtered instead of the full list
-          setInterviewFilters(explorerHandoffFromAnswers(finalAnswers))
-          navigate('/opportunities')
-        }}
-      />
-    )
-  }
+  const activeLevelGroup = LEVEL_GROUPS.find((g) => (track === 'hs' ? g.label === 'High school' : g.label === 'Undergrad'))
+  const locationReady = location.trim() && !locationTooSpecific
 
   return (
     <section className="interview-page">
-      {/* rendered once, outside the key={step}-remounted card below, so it's the exact
-          same SymbolField instance (same DOM node, same running timers) across every
-          step change — the ask was specifically "no cuts" as the quiz advances, and a
-          component that unmounts/remounts per step would reset its symbol positions and
-          cycle timing right when the card itself changes, reading as a visible jump */}
       <div className="interview-symbol-field" aria-hidden="true">
         <SymbolField
           rows={7}
@@ -520,9 +291,6 @@ export default function Interview() {
           colors={['var(--symbol-tan)', 'var(--cover-dark)', 'var(--ribbon)', 'var(--navy)', 'var(--gold)']}
         />
       </div>
-      {/* fixed to the bottom-left of the viewport rather than living inside the
-          key={step}-remounted card, same reasoning as the symbol field above — a step
-          navigation control shouldn't flicker/remount every time the step itself does */}
       <button type="button" className="interview-back-float" onClick={goBack} disabled={step === 1}>
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
           <use href="#icon-arrow" transform="rotate(180 12 12)" />
@@ -531,326 +299,188 @@ export default function Interview() {
       </button>
       <div className="container interview-container">
         <div className="interview-progress-row">
-              <span className="interview-progress-label">
-                {STEP_LABELS[step - 1]} · {step} of {TOTAL_STEPS}
-              </span>
-            </div>
-            <div className="interview-progress-track" aria-hidden="true">
-              <div className="interview-progress-fill" style={{ width: `${(step / TOTAL_STEPS) * 100}%` }} />
-            </div>
+          <span className="interview-progress-label">
+            {STEP_LABELS[step - 1]} · {step} of {TOTAL_STEPS}
+          </span>
+        </div>
+        <div className="interview-progress-track" aria-hidden="true">
+          <div className="interview-progress-fill" style={{ width: `${(step / TOTAL_STEPS) * 100}%` }} />
+        </div>
 
-            <div className="interview-card" key={step}>
-              <div className="interview-card-head">
-                {step === 1 && (
-                  <>
-                    <h1 className="interview-question">What field are <em>you</em> drawn to?</h1>
-                    <p className="interview-subtext">Pick the field you would want to spend a summer doing research in.</p>
-                  </>
-                )}
-                {step === 2 && field && (
-                  <>
-                    <h1 className="interview-question">What part of {field.label.toLowerCase()} actually excites you?</h1>
-                    <p className="interview-subtext">Pick everything that fits, the more we know, the better your matches.</p>
-                  </>
-                )}
-                {step === 3 && (
-                  <>
-                    <h1 className="interview-question">What kind of opportunity?</h1>
-                    <p className="interview-subtext">Pick as many as you would take. This just sets the starting point.</p>
-                  </>
-                )}
-                {step === 4 && (
-                  <>
-                    <h1 className="interview-question">What grade are you in?</h1>
-                    <p className="interview-subtext">This narrows the list more than almost anything else.</p>
-                  </>
-                )}
-                {step === 5 && (
-                  <>
-                    <h1 className="interview-question">Where are you looking?</h1>
-                    <p className="interview-subtext">
-                      {locationStatus === 'loading'
-                        ? "Finding your location now, hang tight."
-                        : 'City or zip works. We will use it to find programs near you.'}
-                    </p>
-                  </>
-                )}
-                {step === 6 && (
-                  <>
-                    <h1 className="interview-question">How much experience do you already have?</h1>
-                    <p className="interview-subtext">Be honest. This decides whether we surface entry-level or competitive programs.</p>
-                  </>
-                )}
-                {step === 7 && (
-                  <>
-                    <h1 className="interview-question">Which month are you applying in?</h1>
-                    <p className="interview-subtext">
-                      Pick the month you'll realistically be working on applications. We'll prioritize matches whose
-                      deadlines fall in that window.
-                    </p>
-                  </>
-                )}
-                {step === 8 && (
-                  <>
-                    <h1 className="interview-question">Paid, or free to attend?</h1>
-                    <p className="interview-subtext">Last question. Most students take either if the opportunity is strong enough.</p>
-                  </>
-                )}
-              </div>
+        <div className="interview-card" key={step}>
+          <div className="interview-card-head">
+            {step === 1 && (
+              <>
+                <h1 className="interview-question">What are you interested in?</h1>
+                <p className="interview-subtext">Choose up to three. Your first pick is your main interest. You can change these later.</p>
+              </>
+            )}
+            {step === 2 && (
+              <>
+                <h1 className="interview-question">What&rsquo;s your academic level?</h1>
+                <p className="interview-subtext">We only show programs you can apply to at your exact grade or year.</p>
+              </>
+            )}
+            {step === 3 && (
+              <>
+                <h1 className="interview-question">Where would you like to search?</h1>
+                <p className="interview-subtext">Optional. Add a city to see nearby programs first, or browse anywhere.</p>
+              </>
+            )}
+          </div>
 
-              <div className="interview-card-scroll">
-                {step === 1 && (
-                  <div className="interview-grid interview-grid--field">
-                    {DISPLAYED_FIELDS.map((f) => {
-                      const meta = FIELD_META[f.id] || { glyph: 'magnifier', color: 'var(--cover)' }
-                      return (
-                        <button
-                          type="button"
-                          key={f.id}
-                          className={`interview-field-card ${answers.field === f.id ? 'is-selected' : ''}`}
-                          style={{ '--field-color': meta.color }}
-                          onClick={() => handleFieldPick(f.id)}
-                        >
-                          <span className="interview-field-icon">
-                            <Glyph name={meta.glyph} size={28} />
-                          </span>
-                          <span className="interview-field-label">{f.label}</span>
-                          <span className="interview-field-blurb">{f.blurb}</span>
-                        </button>
-                      )
-                    })}
-                  </div>
-                )}
-
-                {step === 2 && field && (
-                  <div className="interview-option-list">
-                    {subfocusOptions.map((sf) => (
-                      <OptionRow
-                        key={sf.id}
-                        glyph={SUBFOCUS_GLYPH[sf.id] || 'magnifier'}
-                        color={FIELD_META[field.id]?.color}
-                        label={sf.label}
-                        desc={sf.desc}
-                        selected={answers.subfocus.includes(sf.id)}
-                        onClick={() => toggleMulti('subfocus', sf.id)}
-                      />
-                    ))}
-                  </div>
-                )}
-
-                {step === 3 && (
-                  <div className="interview-option-list">
-                    {OPP_TYPES.map((t) => (
-                      <OptionRow
-                        key={t.id}
-                        glyph={t.glyph}
-                        label={t.label}
-                        desc={t.desc}
-                        selected={answers.oppType.includes(t.id)}
-                        onClick={() => toggleMulti('oppType', t.id)}
-                      />
-                    ))}
-                  </div>
-                )}
-
-                {step === 4 && (
-                  <>
-                    {LEVEL_GROUPS.map((group) => (
-                      <div className="interview-level-group" key={group.label}>
-                        <span
-                          className="interview-level-group-label"
-                          style={{ '--field-color': group.color }}
-                        >
-                          <span className="interview-level-group-icon">
-                            <Glyph name={group.glyph} size={15} />
-                          </span>
-                          {group.label}
-                        </span>
-                        <div className="interview-option-list interview-grade-grid">
-                          {group.items.map((item) => (
-                            <NumberRow
-                              key={item.id}
-                              num={item.num}
-                              label={item.label}
-                              color={group.color}
-                              selected={answers.level === item.id}
-                              onClick={() => selectAndAdvance('level', item.id)}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </>
-                )}
-
-                {step === 5 && (
-                  <form className="interview-location-form" onSubmit={handleLocationContinue}>
-                    <div className="interview-location-input-wrap">
-                      <span className="interview-location-input-emoji">
-                        <Glyph name="pin" size={20} />
-                      </span>
-                      <input
-                        type="text"
-                        className="interview-location-input"
-                        placeholder={locationStatus === 'loading' ? 'Locating you...' : 'City or zip code'}
-                        value={answers.location}
-                        disabled={answers.remoteOnly || locationStatus === 'loading'}
-                        onChange={(e) => handleLocationInputChange(e.target.value)}
-                        onFocus={() => setSuggestions(searchCities(answers.location))}
-                        onBlur={() => setTimeout(() => setShowSuggestions(false), 120)}
-                        autoFocus
-                      />
-                      {locationStatus === 'loading' && <span className="interview-location-spinner" aria-hidden="true" />}
-                      {locationConfirmed && (
-                        <span className="interview-location-check" ref={locationCheckRef}>
-                          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-check" /></svg>
-                        </span>
-                      )}
-                      {showSuggestions && suggestions.length > 0 && (
-                        <div className="interview-location-suggestions">
-                          {suggestions.map((city) => (
-                            <button
-                              type="button"
-                              key={city}
-                              className="interview-location-suggestion"
-                              onMouseDown={() => pickSuggestion(city)}
-                            >
-                              <Glyph name="pin" size={15} />
-                              {city}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    {answers.location.trim() && locationConfirmed && (
-                      <button type="button" className="interview-update-location-btn" onClick={requestLocation}>
-                        <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-replay" /></svg>
-                        Update location
-                      </button>
-                    )}
-
-                    {locationTooSpecific && (
-                      <p className="interview-location-note">
-                        Just the city or zip code works — no need for a street address.
-                      </p>
-                    )}
-
-                    {locationStatus === 'denied' && !locationConfirmed && (
-                      <p className="interview-location-note">
-                        Location access was denied. Type your city above, or check remote only.
-                      </p>
-                    )}
-
-                    <label className="interview-remote-toggle">
-                      <input
-                        type="checkbox"
-                        checked={answers.remoteOnly}
-                        onChange={(e) => handleRemoteToggle(e.target.checked)}
-                      />
-                      <Glyph name="laptop" size={16} />
-                      <span>Remote only, I do not need something nearby</span>
-                    </label>
-
-                    <button
-                      type="submit"
-                      className="interview-continue-btn"
-                      disabled={!answers.remoteOnly && (!answers.location.trim() || locationTooSpecific)}
-                    >
-                      Continue
-                      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-arrow" /></svg>
-                    </button>
-                  </form>
-                )}
-
-                {step === 6 && (
-                  <div className="interview-option-list interview-option-list--vertical">
-                    {EXPERIENCE_LEVELS.map((lvl) => (
-                      <NumberRow
-                        key={lvl.id}
-                        num={lvl.num}
-                        label={lvl.label}
-                        desc={lvl.desc}
-                        selected={answers.experience === lvl.id}
-                        onClick={() => selectAndAdvance('experience', lvl.id)}
-                      />
-                    ))}
-                  </div>
-                )}
-
-                {step === 7 && (
-                  <div className="interview-timeline">
-                    <MonthPicker
-                      selectedStartISO={answers.applyStart}
-                      onSelect={(month) => {
-                        const end = new Date(month.getFullYear(), month.getMonth(), daysInMonth(month))
-                        setAnswers((a) => ({ ...a, applyStart: toISODate(month), applyEnd: toISODate(end) }))
-                      }}
+          <div className="interview-card-scroll">
+            {step === 1 && (
+              <div className="interview-grid interview-grid--field">
+                {DISPLAYED_FIELDS.map((f) => {
+                  const idx = interests.indexOf(f.id)
+                  return (
+                    <InterestTile
+                      key={f.id}
+                      f={f}
+                      order={idx + 1}
+                      disabled={idx === -1 && interests.length >= MAX_INTERESTS}
+                      onClick={() => toggleInterest(f.id)}
                     />
-                    <div className="interview-timeline-footer">
-                      {answers.applyStart ? (
-                        <span className="interview-timeline-range">
-                          <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-calendar" /></svg>
-                          {MONTH_NAMES[fromISODate(answers.applyStart).getMonth()]} {fromISODate(answers.applyStart).getFullYear()}
-                          <button
-                            type="button"
-                            className="interview-timeline-clear"
-                            onClick={() => setAnswers((a) => ({ ...a, applyStart: null, applyEnd: null }))}
-                            aria-label="Clear month"
-                          >
-                            <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
-                              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-                            </svg>
-                          </button>
-                        </span>
-                      ) : (
-                        <button type="button" className="interview-timeline-skip" onClick={() => goTo(step + 1)}>
-                          I'm flexible — skip this
-                        </button>
-                      )}
+                  )
+                })}
+              </div>
+            )}
+
+            {step === 2 && (
+              <>
+                <div className="interview-track-row">
+                  {LEVEL_GROUPS.map((g) => {
+                    const id = g.label === 'High school' ? 'hs' : 'ugrad'
+                    return (
                       <button
                         type="button"
-                        className="interview-continue-btn"
-                        disabled={!answers.applyStart}
-                        onClick={() => goTo(step + 1)}
+                        key={id}
+                        className={`interview-field-card interview-track-card ${track === id ? 'is-selected' : ''}`}
+                        style={{ '--field-color': g.color }}
+                        aria-pressed={track === id}
+                        onClick={() => pickTrack(id)}
                       >
-                        Continue
-                        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-arrow" /></svg>
+                        <span className="interview-field-icon">
+                          <Glyph name={g.glyph} size={28} />
+                        </span>
+                        <span className="interview-field-label">{g.label === 'High school' ? 'High school' : 'Undergraduate'}</span>
+                        <span className="interview-field-blurb">{id === 'hs' ? 'Grades 9–12' : 'Years 1–4'}</span>
                       </button>
+                    )
+                  })}
+                </div>
+                {activeLevelGroup && (
+                  <div className="interview-level-group">
+                    <span className="interview-level-group-label" style={{ '--field-color': activeLevelGroup.color }}>
+                      {track === 'hs' ? 'Which grade?' : 'Which year?'}
+                    </span>
+                    <div className="interview-option-list interview-grade-grid">
+                      {activeLevelGroup.items.map((item) => (
+                        <NumberRow
+                          key={item.id}
+                          num={item.num}
+                          label={item.label}
+                          color={activeLevelGroup.color}
+                          selected={level === item.id}
+                          onClick={() => setLevel(item.id)}
+                        />
+                      ))}
                     </div>
                   </div>
                 )}
+              </>
+            )}
 
-                {step === 8 && (
-                  <div className="interview-option-list interview-option-list--vertical">
-                    {PAID_PREFS.map((p) => (
-                      <OptionRow
-                        key={p.id}
-                        glyph={p.glyph}
-                        label={p.label}
-                        desc={p.desc}
-                        selected={answers.paidPref === p.id}
-                        onClick={() => finishInterview(p.id)}
-                      />
-                    ))}
-                  </div>
+            {step === 3 && (
+              <div className="interview-location-form">
+                <div className="interview-location-input-wrap">
+                  <span className="interview-location-input-emoji">
+                    <Glyph name="pin" size={20} />
+                  </span>
+                  <input
+                    type="text"
+                    className="interview-location-input"
+                    placeholder={locationStatus === 'loading' ? 'Locating you…' : 'Enter a city or postal code'}
+                    value={location}
+                    disabled={locationStatus === 'loading'}
+                    onChange={(e) => handleLocationInputChange(e.target.value)}
+                    onFocus={() => setSuggestions(searchCities(location))}
+                    onBlur={() => setTimeout(() => setShowSuggestions(false), 120)}
+                    autoComplete="off"
+                  />
+                  {locationStatus === 'loading' && <span className="interview-location-spinner" aria-hidden="true" />}
+                  {showSuggestions && suggestions.length > 0 && (
+                    <div className="interview-location-suggestions">
+                      {suggestions.map((city) => (
+                        <button type="button" key={city} className="interview-location-suggestion" onMouseDown={() => pickSuggestion(city)}>
+                          <Glyph name="pin" size={15} />
+                          {city}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="interview-location-choices">
+                  <button type="button" className="interview-secondary-btn" onClick={requestLocation} disabled={locationStatus === 'loading'}>
+                    <Glyph name="pin" size={16} />
+                    Use my location
+                  </button>
+                  {location.trim() && (
+                    <button type="button" className="interview-secondary-btn" onClick={clearLocation}>
+                      Clear
+                    </button>
+                  )}
+                </div>
+
+                {locationTooSpecific && (
+                  <p className="interview-location-note">Just the city or postal code works. No street address needed.</p>
+                )}
+                {locationStatus === 'denied' && (
+                  <p className="interview-location-note">Location access was blocked. Type a city above, or browse anywhere.</p>
+                )}
+                {locationStatus === 'unsupported' && (
+                  <p className="interview-location-note">This browser can&rsquo;t share a location. Type a city above, or browse anywhere.</p>
+                )}
+                {locationStatus === 'granted' && locationCoords && (
+                  <p className="interview-location-note interview-location-note--ok">Using {location}.</p>
                 )}
               </div>
+            )}
+          </div>
 
-              {isMultiStep && (
-                <div className="interview-step-actions">
-                  <button
-                    type="button"
-                    className="interview-continue-btn"
-                    disabled={(step === 2 ? answers.subfocus : answers.oppType).length === 0}
-                    onClick={() => goTo(step + 1)}
-                  >
-                    Continue
-                    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-arrow" /></svg>
-                  </button>
-                </div>
-              )}
-            </div>
+          <div className="interview-step-actions">
+            {step === 1 && (
+              <button type="button" className="interview-continue-btn" disabled={interests.length === 0} onClick={() => setStep(2)}>
+                Continue
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-arrow" /></svg>
+              </button>
+            )}
+            {step === 2 && (
+              <>
+                <button type="button" className="interview-continue-btn" disabled={!level || finishing} onClick={() => finish({ withLocation: false })}>
+                  {finishing ? 'Opening…' : 'Show opportunities'}
+                  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-arrow" /></svg>
+                </button>
+                <button type="button" className="interview-text-btn" disabled={!level} onClick={() => setStep(3)}>
+                  Add a location first (optional)
+                </button>
+              </>
+            )}
+            {step === 3 && (
+              <>
+                <button type="button" className="interview-continue-btn" disabled={finishing || (location.trim() ? !locationReady : false)} onClick={() => finish({ withLocation: Boolean(locationReady) })}>
+                  {finishing ? 'Opening…' : location.trim() ? 'Show opportunities near me' : 'Show opportunities'}
+                  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-arrow" /></svg>
+                </button>
+                <button type="button" className="interview-text-btn" disabled={finishing} onClick={() => finish({ withLocation: false })}>
+                  Browse anywhere
+                </button>
+              </>
+            )}
+          </div>
+        </div>
       </div>
     </section>
   )

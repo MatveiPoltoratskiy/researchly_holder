@@ -5049,3 +5049,67 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
 .hw-title, .hw-cta p{ font-family:"Kiwi Soda", "Pixelify Sans", system-ui, sans-serif; font-weight:400; font-synthesis:none; text-shadow:none; letter-spacing:.005em; }
 .hw-title{ font-size:clamp(40px,4.9vw,72px); line-height:1.1; }
 .hw-cta p{ font-size:clamp(26px,2.4vw,36px); }
+
+/* ===== Phase 1: pixel-leaning discovery + eligibility-first explorer ===== */
+.interview-question{ font-family:"Pixelify Sans", var(--font-title), system-ui, sans-serif; font-weight:600; letter-spacing:0; }
+.interview-field-card{ position:relative; }
+.interview-field-card.is-selected{ border-color:#E8702A; box-shadow: 0 0 0 2px #E8702A inset; }
+.interview-field-order{
+  position:absolute; top:10px; right:10px; width:26px; height:26px; display:flex; align-items:center; justify-content:center;
+  background:#E8702A; color:#fff; font-family:"Inter", system-ui, sans-serif; font-weight:800; font-size:14px;
+  clip-path: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 4px 4px);
+}
+.interview-field-card:disabled{ opacity:.45; cursor:not-allowed; }
+.interview-track-row{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:20px; }
+.interview-track-card{ min-height:150px; align-items:center; text-align:center; }
+.interview-step-actions{ display:flex; flex-direction:column; align-items:flex-start; gap:10px; }
+.interview-continue-btn{
+  font-family:"Pixelify Sans", var(--font-title), system-ui, sans-serif; font-weight:700; font-size:18px;
+  background:#F4A24E; color:#3A2410; border-radius:0; border:0;
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px), 0 8px, 4px 8px, 4px 4px, 8px 4px);
+  box-shadow: inset 0 4px 0 rgba(255,255,255,.35), inset 0 -5px 0 rgba(120,60,10,.2);
+}
+.interview-continue-btn:disabled{ opacity:.45; }
+.interview-text-btn{ background:none; border:0; padding:6px 2px; cursor:pointer; font-family:"Inter",system-ui,sans-serif; font-size:15px; font-weight:700; color:#C4511A; text-decoration:underline; text-underline-offset:3px; }
+.interview-text-btn:disabled{ opacity:.4; cursor:default; text-decoration:none; }
+.interview-secondary-btn{
+  display:inline-flex; align-items:center; gap:8px; padding:11px 16px; border-radius:12px; cursor:pointer;
+  background:#fff; border:1.5px solid rgba(30,34,56,.18); color:#1E2238; font-family:"Inter",system-ui,sans-serif; font-size:15px; font-weight:700;
+}
+.interview-secondary-btn:hover{ border-color:#E8702A; }
+.interview-location-choices{ display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+.interview-location-note--ok{ color:#2E7A4C; font-weight:700; }
+
+.opp-elig.is-eligible{ background:rgba(46,155,95,.14); color:#1E6B3F; border-color:rgba(46,155,95,.35); }
+.opp-elig.is-unknown{ background:rgba(30,34,56,.07); color:#3A3D58; border-color:rgba(30,34,56,.18); }
+.opp-chips{ display:flex; flex-wrap:wrap; gap:8px; padding:4px 2px 10px; }
+.opp-chip{ display:inline-flex; align-items:center; gap:6px; padding:5px 6px 5px 12px; border-radius:999px; background:#FFF1DF; border:1.5px solid rgba(232,112,42,.45); color:#7A3A10; font-family:"Inter",system-ui,sans-serif; font-size:13px; font-weight:700; }
+.opp-chip:not(:has(.opp-chip-x)){ padding-right:12px; }
+.opp-chip-x{ width:20px; height:20px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; border:0; background:rgba(232,112,42,.18); color:#7A3A10; cursor:pointer; }
+.opp-chip-x:hover{ background:#E8702A; color:#fff; }
+.opp-exact-level{ width:100%; padding:10px 12px; border-radius:10px; border:1.5px solid rgba(30,34,56,.18); background:#fff; font-family:"Inter",system-ui,sans-serif; font-size:14px; font-weight:600; color:#1E2238; }
+.opp-exact-level-note{ margin:8px 0 0; font-family:"Inter",system-ui,sans-serif; font-size:12px; line-height:1.4; color:rgba(30,34,56,.6); }
+.opp-empty-reset{ display:block; margin:12px auto 0; padding:8px 14px; border-radius:999px; border:1.5px solid #E8702A; background:#fff; color:#C4511A; font-weight:700; cursor:pointer; }
+.opp-later{ margin:18px 2px 8px; padding:14px 16px; border-radius:14px; background:#FBF3E4; border:1.5px dashed rgba(30,34,56,.22); }
+.opp-later summary{ cursor:pointer; font-family:"Inter",system-ui,sans-serif; font-weight:800; font-size:14.5px; color:#1E2238; }
+.opp-later-note{ margin:10px 0 8px; font-family:"Inter",system-ui,sans-serif; font-size:13px; color:rgba(30,34,56,.7); }
+.opp-later ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
+.opp-later li{ display:grid; grid-template-columns:1fr; gap:1px; padding:8px 0; border-top:1px solid rgba(30,34,56,.1); font-family:"Inter",system-ui,sans-serif; }
+.opp-later-name{ font-weight:700; font-size:14px; color:#1E2238; }
+.opp-later-org{ font-size:12.5px; color:rgba(30,34,56,.62); }
+.opp-later-needs{ font-size:12.5px; font-weight:700; color:#C4511A; }
+@media (max-width:560px){ .interview-track-row{ grid-template-columns:1fr; } }
+.opp-empty-actions{ display:flex; flex-direction:column; align-items:center; gap:8px; margin-top:10px; }
+.opp-empty-actions .opp-empty-reset{ margin:0; }
+.opp-empty-note{ margin:14px auto 0; max-width:340px; font-size:12.5px; line-height:1.45; color:rgba(30,34,56,.6); }
+@media (max-width:560px){
+  .interview-track-row{ grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+  .interview-track-card{ min-height:0; padding:14px 8px; }
+  .interview-track-card .interview-field-blurb{ display:none; }
+  .interview-grade-grid{ grid-template-columns:1fr 1fr; gap:8px; }
+  .interview-grade-grid .interview-option-row{ min-width:0; padding:10px 10px; }
+  .interview-grade-grid .interview-option-label{ font-size:15px; white-space:nowrap; }
+  .interview-grade-grid .interview-option-check{ display:none; }
+  .interview-step-actions{ padding-bottom:64px; }
+  .interview-continue-btn{ width:100%; justify-content:center; }
+}

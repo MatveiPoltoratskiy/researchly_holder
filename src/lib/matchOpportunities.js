@@ -1,21 +1,22 @@
 /**
- * Turns interview answers into a ranked, honestly-scored shortlist. Replaces the
- * placeholder id-hash "match rate" that used to live in OpportunityExplorer.jsx (see
- * its old comment: "Once interview answers exist, swap this for an actual computed
- * score" — this is that swap).
+ * The ONE eligibility + relevance implementation, used by the explorer, the detail modal, My
+ * Opportunities and the voice interview (replaces the old scoreOpportunity/computeMatchScore pair
+ * that disagreed with each other).
  *
- * Every point awarded below maps to a real signal actually present in the dataset
- * (focus tags, levels, mode, paid, selectivity, coordinates) — nothing here is
- * random or decorative. The final 0-100 display number is a heuristic, not a machine-
- * learned prediction, and says so in the UI copy rather than pretending otherwise.
+ * Two stages:
+ *   1. Eligibility (lib/eligibility.js): can this student apply at their exact level? A hard gate.
+ *   2. Relevance: how well does an eligible listing fit what they told us? `fit` is a 0-100 number
+ *      used ONLY to order results. It is never shown as a percentage, because it is a heuristic,
+ *      not a calibrated probability.
+ *
+ * Only signals the student actually gave count. Weights are renormalised over the signals present,
+ * so skipping location doesn't cap everyone's score, and the maximum is always exactly 100.
+ * Unknown data (cost, deadline, coordinates) earns a neutral ratio, never a penalty.
  */
+import { normalizeProfile } from './profile.js'
+import { eligibilityFor, levelRangeText, LEVEL_LABEL } from './eligibility.js'
 
-// The dataset's focus taxonomy (pre-med/biology/chemistry/physics/neuroscience) is
-// narrower than the interview's 15-field taxonomy. Fields with a natural adjacency map to
-// the closest real tag; fields with no honest match (computer-science) get no forced tag
-// rather than a misleading one — they're just scored on level/format/paid/location
-// instead. neuroscience mapped to biology here until the dataset had real
-// neuroscience-tagged entries to match against — now that it does, it maps to itself.
+// the dataset's focus taxonomy vs the interview's field list: closest honest tag
 export const FIELD_TO_FOCUS = {
   biology: 'biology',
   'pre-med': 'pre-med',
@@ -30,8 +31,15 @@ export const FIELD_TO_FOCUS = {
   humanitarian: 'humanitarian',
 }
 
-// exported so matchScore.js (the separate, transparently-weighted card match score) can
-// reuse the exact same haversine math instead of a second copy that could drift
+const FOCUS_DISPLAY = {
+  'pre-med': 'Pre-Med',
+  'computer-science': 'Computer Science',
+  'environmental-science': 'Environmental Science',
+}
+const focusName = (t) => FOCUS_DISPLAY[t] || t.charAt(0).toUpperCase() + t.slice(1)
+
+export const WEIGHTS = { interests: 45, location: 20, format: 10, pay: 10, timeline: 5, quality: 10 }
+
 export function distanceKm(lat1, lon1, lat2, lon2) {
   const R = 6371
   const dLat = ((lat2 - lat1) * Math.PI) / 180
@@ -42,249 +50,161 @@ export function distanceKm(lat1, lon1, lat2, lon2) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
 }
 
-// last-resort fallback text for scoreOpportunity's reasons list below — still a real
-// fact about the listing (its actual eligibility range), not a generic filler phrase
-function levelWord(levels) {
-  const hs = levels.some((l) => l.startsWith('hs'))
-  const ug = levels.some((l) => l.startsWith('ugrad'))
-  if (hs && ug) return 'both high schoolers and undergrads'
-  if (hs) return 'high schoolers'
-  if (ug) return 'undergrads'
-  return 'students at your level'
-}
-
-// exported so the opportunity explorer's detail modal can show the exact same score for
-// a single listing (real match %, not the old id-hash placeholder) once interview answers
-// have arrived via the handoff, instead of only being usable through getTopMatches below
-// hyphenated/multi-word focus tags need their own display form rather than the naive
-// "capitalize the first letter" fallback below, which mangled them ("Computer-science")
-const FOCUS_DISPLAY = {
-  'pre-med': 'Pre-Med',
-  'computer-science': 'Computer Science',
-  'environmental-science': 'Environmental Science',
-}
-
-export function scoreOpportunity(o, answers) {
-  let score = 0
-  const reasons = []
-  const maxScore = 100
-
-  // field/focus fit — up to 30
-  const mappedFocus = answers.field ? FIELD_TO_FOCUS[answers.field] : null
-  if (mappedFocus && o.focus.includes(mappedFocus)) {
-    score += 30
-    reasons.push({
-      weight: 30,
-      text: `it's ${FOCUS_DISPLAY[mappedFocus] || mappedFocus[0].toUpperCase() + mappedFocus.slice(1)}`,
-    })
-  } else {
-    score += 14 // neutral credit, not a penalty — an unmapped or unset field shouldn't tank everything
+/** interview field ids -> dataset focus tags, in the student's order, de-duplicated */
+export function interestTags(profile) {
+  const out = []
+  for (const id of profile?.interests || []) {
+    const tag = FIELD_TO_FOCUS[id]
+    if (tag && !out.includes(tag)) out.push(tag)
   }
-
-  // grade/level eligibility — up to 25
-  if (answers.level) {
-    if (o.levels.includes(answers.level)) {
-      score += 25
-      reasons.push({ weight: 25, text: 'you already qualify' })
-    }
-    // no credit at all if the student's level isn't listed — this is closer to a hard
-    // eligibility filter than a soft preference
-  } else {
-    score += 12
-  }
-
-  // format fit — up to 15
-  if (answers.oppType?.length) {
-    const wantsSummer = answers.oppType.includes('summer-program')
-    const wantsYearRound = answers.oppType.includes('year-round-program')
-    const wantsInternship = answers.oppType.includes('research-internship')
-    const formatHit =
-      (wantsSummer && o.availability === 'summer') ||
-      (wantsYearRound && (o.availability === 'year-round' || o.availability === 'academic-year')) ||
-      (wantsInternship && !o.isDirectory)
-    if (formatHit) {
-      score += 15
-      reasons.push({ weight: 15, text: "it's exactly the format you want" })
-    } else {
-      score += 6
-    }
-  } else {
-    score += 8
-  }
-
-  // application timeline fit — up to 8. Deliberately a soft signal, not a hard filter:
-  // most of the dataset's `deadline` values are still unconfirmed (null), and even a
-  // known deadline could be a stale prior-cycle date, so an opportunity never loses
-  // points just for lacking (or not matching) a deadline — it only gains a boost when
-  // there's a confirmed deadline that genuinely falls inside the student's own window.
-  if (answers.applyStart && answers.applyEnd && o.deadline) {
-    if (o.deadline >= answers.applyStart && o.deadline <= answers.applyEnd) {
-      score += 8
-      reasons.push({ weight: 8, text: 'its deadline fits your timeline' })
-    } else {
-      score += 3
-    }
-  } else {
-    score += 5
-  }
-
-  // paid preference — up to 10
-  if (answers.paidPref === 'paid-only') {
-    if (o.paid) {
-      score += 10
-      reasons.push({ weight: 10, text: o.stipend ? `it pays $${o.stipend.toLocaleString()}` : "it's paid" })
-    }
-    // no credit if unpaid and they required paid — real mismatch
-  } else if (answers.paidPref === 'free-to-attend') {
-    if (o.cost === 0) {
-      score += 10
-      reasons.push({ weight: 10, text: "it's free to attend" })
-    }
-    // no credit if it costs money and they need it free — real mismatch
-  } else {
-    score += 10
-  }
-
-  // location / remote fit — up to 12
-  if (answers.remoteOnly) {
-    if (o.mode === 'remote') {
-      score += 12
-      reasons.push({ weight: 12, text: "it's fully remote" })
-    } else if (o.mode === 'hybrid') {
-      score += 6
-    }
-  } else if (answers.locationCoords && o.lat != null && o.lon != null) {
-    const km = distanceKm(answers.locationCoords.lat, answers.locationCoords.lon, o.lat, o.lon)
-    if (km < 60) {
-      score += 12
-      reasons.push({ weight: 13, text: `it's close to ${answers.location || 'you'}` })
-    } else if (km < 250) {
-      score += 8
-    } else if (km < 800) {
-      score += 4
-    }
-  } else if (o.mode === 'in-person' || o.mode === 'hybrid') {
-    score += 6 // no coordinates to compare, but they didn't ask for remote-only either
-  } else {
-    score += 4
-  }
-
-  // verification confidence — small tiebreaker, up to 5
-  if (o.confidence === 'high') score += 5
-  else if (o.confidence === 'medium') score += 3
-  else score += 1
-
-  // experience vs. selectivity alignment — small, up to 5
-  const seasoned = answers.experience === 'regular-practice' || answers.experience === 'experienced'
-  const competitive = o.selectivity === 'high' || o.selectivity === 'very-high'
-  if (answers.experience) {
-    if (seasoned === competitive) score += 5
-    else score += 2
-  } else {
-    score += 3
-  }
-
-  // every card needs at least one concrete, real-data-backed reason to show — if none of
-  // the scored criteria above actually matched (a lower-ranked card in a thin result set),
-  // fall back to whichever true, specific fact about the listing itself is strongest,
-  // rather than showing no reason at all
-  if (!reasons.length) {
-    if (o.paid) reasons.push({ weight: 0, text: o.stipend ? `it pays $${o.stipend.toLocaleString()}` : "it's paid" })
-    else if (o.cost === 0) reasons.push({ weight: 0, text: "it's free to attend" })
-    else if (o.confidence === 'high') reasons.push({ weight: 0, text: "it's a verified listing" })
-    else reasons.push({ weight: 0, text: `it's open to ${levelWord(o.levels)}` })
-  }
-
-  const pct = Math.round(55 + Math.min(1, score / maxScore) * 43)
-  reasons.sort((a, b) => b.weight - a.weight)
-  return {
-    pct: Math.min(98, Math.max(55, pct)),
-    reasons: reasons.slice(0, 2).map((r) => r.text),
-    // full, unsliced list — getTopMatches uses this to find each pick's one genuinely
-    // distinguishing fact instead of the top-2-by-weight (which top picks tend to share)
-    allReasons: reasons.map((r) => r.text),
-  }
+  return out
 }
 
 /**
- * Returns the top `limit` opportunities for these interview answers, each annotated
- * with `matchPct` and `matchReasons` (1-2 short strings). Prefers organizational
- * variety in the shortlist over stacking multiple listings from the same school.
+ * Score one listing for one profile.
+ * Returns { fit, eligibility, reasons, allReasons }. `reasons` are plain facts about the listing
+ * and the profile ("Open to Grade 10"), each traceable to a stored field.
  */
-export function getTopMatches(opportunities, answers, limit = 3) {
-  const scored = opportunities.map((o) => {
-    const { pct, reasons, allReasons } = scoreOpportunity(o, answers)
-    return { ...o, matchPct: pct, matchReasons: reasons, matchAllReasons: allReasons }
-  })
-  scored.sort((a, b) => b.matchPct - a.matchPct)
+export function scoreOpportunity(o, rawProfile) {
+  const p = normalizeProfile(rawProfile) || normalizeProfile({})
+  const eligibility = eligibilityFor(o, p.level)
+  const parts = [] // { key, ratio, reason? }
 
-  const picked = []
-  const seenOrgs = new Set()
-  for (const o of scored) {
-    if (picked.length >= limit) break
-    if (seenOrgs.has(o.org)) continue
-    seenOrgs.add(o.org)
-    picked.push(o)
+  // interests: primary > secondary > nothing; a listing tagged with several picks edges ahead
+  const tags = interestTags(p)
+  if (tags.length) {
+    const hits = tags.filter((t) => o.focus.includes(t))
+    let ratio = 0.1
+    let reason = null
+    if (hits.length) {
+      const primaryHit = hits[0] === tags[0]
+      ratio = primaryHit ? 1 : Math.min(0.9, 0.65 + 0.1 * (hits.length - 1))
+      reason = primaryHit
+        ? `It's tagged ${focusName(tags[0])}, your top interest${hits.length > 1 ? `, plus ${hits.slice(1).map(focusName).join(' and ')}` : ''}`
+        : `It's tagged ${hits.map(focusName).join(' and ')}, one of your interests`
+    }
+    parts.push({ key: 'interests', ratio, reason, weight: WEIGHTS.interests })
   }
-  // if org-diversity filtering left us short (a very small dataset), top back up ignoring it
-  if (picked.length < limit) {
-    for (const o of scored) {
-      if (picked.length >= limit) break
-      if (!picked.includes(o)) picked.push(o)
+
+  // location: remote-only, distance from the student, or nothing asked
+  if (p.remoteOnly) {
+    const ratio = o.mode === 'remote' ? 1 : o.mode === 'hybrid' ? 0.6 : 0.1
+    parts.push({ key: 'location', ratio, reason: o.mode === 'remote' ? "It's fully remote, as you asked" : null, weight: WEIGHTS.location })
+  } else if (p.locationCoords) {
+    if (o.lat != null && o.lon != null) {
+      const km = distanceKm(p.locationCoords.lat, p.locationCoords.lon, o.lat, o.lon)
+      const ratio = km < 60 ? 1 : km < 250 ? 0.65 : km < 800 ? 0.35 : 0.1
+      const from = p.location ? ` from ${p.location}` : ''
+      parts.push({
+        key: 'location',
+        ratio,
+        reason: km < 250 ? `It's about ${Math.round(km)} km${from}` : null,
+        weight: WEIGHTS.location,
+      })
+    } else {
+      parts.push({ key: 'location', ratio: o.mode === 'remote' ? 0.6 : 0.4, reason: null, weight: WEIGHTS.location }) // unknown, neutral
     }
   }
 
-  // the two heaviest-weighted facts (field match, level eligibility) are shared by
-  // definition among a student's top picks — showing them per-card reads as a copy-pasted
-  // template. Instead, surface the highest-weighted fact that's true of THIS pick and no
-  // other pick in the same shortlist; if this pick has nothing that isn't also true of
-  // someone else here, it gets no callout rather than a generic one.
-  const withUnique = picked.map((o) => {
-    const others = picked.filter((x) => x !== o)
-    const uniqueReason = o.matchAllReasons.find((text) => !others.some((x) => x.matchAllReasons.includes(text)))
-    return { ...o, matchUniqueReason: uniqueReason || null }
-  })
+  // format (only if chosen as a preference)
+  if (p.oppType.length) {
+    const hit =
+      (p.oppType.includes('summer-program') && o.availability === 'summer') ||
+      (p.oppType.includes('year-round-program') && (o.availability === 'year-round' || o.availability === 'academic-year')) ||
+      (p.oppType.includes('research-internship') && !o.isDirectory)
+    parts.push({ key: 'format', ratio: hit ? 1 : 0.25, reason: hit ? "It's the format you asked for" : null, weight: WEIGHTS.format })
+  }
 
-  // this shortlist is the curated best-of-the-best for this student, so it always reads
-  // as a confident 93-99% rather than the fuller 55-98 range scoreOpportunity uses across
-  // the whole browsable list (where a genuinely weak fit should still read low)
-  const pcts = withUnique.map((o) => o.matchPct)
-  const maxPct = Math.max(...pcts)
-  const minPct = Math.min(...pcts)
-  const spread = maxPct - minPct
-  return withUnique.map((o) => {
-    const norm = spread > 0 ? (o.matchPct - minPct) / spread : 1
-    return { ...o, matchPct: Math.round(93 + norm * 6) }
-  })
+  // compensation / cost (only if chosen); unknown cost is NOT a "no"
+  if (p.paidPref === 'paid-only') {
+    parts.push({ key: 'pay', ratio: o.paid ? 1 : 0.1, reason: o.paid ? (o.stipend ? `It pays $${o.stipend.toLocaleString()}` : "It's paid") : null, weight: WEIGHTS.pay })
+  } else if (p.paidPref === 'free-to-attend') {
+    const ratio = o.cost === 0 ? 1 : o.cost == null ? 0.5 : 0
+    parts.push({ key: 'pay', ratio, reason: o.cost === 0 ? "It's free to attend" : null, weight: WEIGHTS.pay })
+  }
+
+  // timeline (only if chosen): a confirmed deadline inside the chosen month; unknown stays neutral
+  if (p.applyStart && p.applyEnd) {
+    let ratio = 0.5
+    let reason = null
+    if (o.deadline) {
+      const inside = o.deadline >= p.applyStart && o.deadline <= p.applyEnd
+      ratio = inside ? 1 : 0.4
+      if (inside) reason = 'Its deadline falls in your chosen month'
+    }
+    parts.push({ key: 'timeline', ratio, reason, weight: WEIGHTS.timeline })
+  }
+
+  // data quality: always counted, small
+  parts.push({ key: 'quality', ratio: o.confidence === 'high' ? 1 : o.confidence === 'medium' ? 0.6 : 0.3, reason: null, weight: WEIGHTS.quality })
+
+  const total = parts.reduce((s, x) => s + x.weight, 0)
+  const fit = Math.round((parts.reduce((s, x) => s + x.ratio * x.weight, 0) / total) * 100)
+
+  const reasons = []
+  if (eligibility.status === 'eligible') reasons.push({ w: 100, text: `You qualify: open to ${levelRangeText(o.levels)}` })
+  for (const x of parts.slice().sort((a, b) => b.ratio * b.weight - a.ratio * a.weight)) {
+    if (x.reason) reasons.push({ w: x.ratio * x.weight, text: x.reason })
+  }
+  if (!reasons.length) {
+    if (o.paid) reasons.push({ w: 0, text: o.stipend ? `It pays $${o.stipend.toLocaleString()}` : "It's paid" })
+    else if (o.cost === 0) reasons.push({ w: 0, text: "It's free to attend" })
+    else reasons.push({ w: 0, text: `It's open to ${levelRangeText(o.levels) || 'students at several levels'}` })
+  }
+  const texts = reasons.map((r) => r.text)
+  return { fit, eligibility, reasons: texts.slice(0, 3), allReasons: texts }
 }
 
-// translates interview (or voice) answers into the explorer's own filter shape (a subset
-// of its four live focus tags, a level bucket, a cost bucket, and known coordinates) —
-// reuses the same field mapping this file scores matches against, so the pre-filtered
-// list and whatever ranked matches the student saw agree with each other. Shared by
-// Interview.jsx (finishing the guided quiz) and InterviewVoice.jsx (finishing voice) —
-// both hand a full/best-effort answers object off to the opportunities explorer the same
-// way, so there's exactly one place that knows how an answers object becomes filters.
-export function explorerFiltersFromAnswers(answers) {
-  const mappedFocus = answers.field ? FIELD_TO_FOCUS[answers.field] : null
-  const level = answers.level?.startsWith('hs') ? 'hs' : answers.level?.startsWith('ugrad') ? 'undergrad' : 'all'
+const CONF_RANK = { high: 0, medium: 1, low: 2 }
+
+/** Deterministic order: fit, then data quality, then a known deadline, then name. Never school prestige. */
+export function compareScored(a, b) {
+  if (b.fit !== a.fit) return b.fit - a.fit
+  const ca = CONF_RANK[a.o.confidence] ?? 3
+  const cb = CONF_RANK[b.o.confidence] ?? 3
+  if (ca !== cb) return ca - cb
+  if (Boolean(a.o.deadline) !== Boolean(b.o.deadline)) return a.o.deadline ? -1 : 1
+  return a.o.name.localeCompare(b.o.name)
+}
+
+/**
+ * Eligibility gate + relevance sort. Ineligible listings are removed from the main results (they
+ * only ever appear in a separate "plan for later" area); unknown-eligibility ones stay, flagged.
+ * Returns [{ o, fit, eligibility, reasons }].
+ */
+export function rankForProfile(list, rawProfile) {
+  return list
+    .map((o) => ({ o, ...scoreOpportunity(o, rawProfile) }))
+    .filter((x) => x.eligibility.status !== 'ineligible')
+    .sort(compareScored)
+}
+
+/** Listings the student can't apply to yet at their level, with the level(s) that WOULD qualify. */
+export function planForLater(list, rawProfile) {
+  const p = normalizeProfile(rawProfile)
+  if (!p?.level) return []
+  return list
+    .filter((o) => eligibilityFor(o, p.level).status === 'ineligible')
+    .map((o) => ({ o, needs: levelRangeText(o.levels) }))
+}
+
+// translates a profile into the explorer's own filter shape (see OpportunityExplorer)
+export function explorerFiltersFromAnswers(raw) {
+  const p = normalizeProfile(raw) || normalizeProfile({})
+  const tags = interestTags(p)
   return {
-    focus: mappedFocus ? [mappedFocus] : null,
-    level,
-    // "free to attend" and "paid only" are answers to the SAME interview question but
-    // map to two different data fields (o.cost vs o.paid — whether it costs the student
-    // money to attend is unrelated to whether the program pays them a stipend), so they
-    // seed two different explorer filters rather than one.
-    cost: answers.paidPref === 'free-to-attend' ? ['free'] : [],
-    stipendOnly: answers.paidPref === 'paid-only',
-    locationCoords: answers.remoteOnly ? null : answers.locationCoords || null,
+    focus: tags.length ? tags : null,
+    level: p.level ? (p.level.startsWith('hs') ? 'hs' : 'undergrad') : 'all',
+    exactLevel: p.level,
+    cost: p.paidPref === 'free-to-attend' ? ['free'] : [],
+    stipendOnly: p.paidPref === 'paid-only',
+    locationCoords: p.remoteOnly ? null : p.locationCoords || null,
   }
 }
 
-// wraps explorerFiltersFromAnswers plus the raw answers themselves — the explorer needs
-// the derived filters for its initial checkbox/level/cost state, but needs the full
-// answers object (field/oppType/paidPref/etc, not just the trimmed-down filter shape) to
-// compute a real per-card match % via scoreOpportunity when a listing is opened
-export function explorerHandoffFromAnswers(answers) {
-  return { filters: explorerFiltersFromAnswers(answers), answers }
+export function explorerHandoffFromAnswers(raw) {
+  const p = normalizeProfile(raw)
+  return { filters: explorerFiltersFromAnswers(p), answers: p }
 }
+
+export { LEVEL_LABEL }

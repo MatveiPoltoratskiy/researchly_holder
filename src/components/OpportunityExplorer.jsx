@@ -6,8 +6,10 @@ import FeedbackPrompt from './FeedbackPrompt'
 import SymbolField from './SymbolField'
 import { OrgLogo, iconForOrg, domainFromUrl } from './OrgLogo'
 import { peekInterviewFilters, clearInterviewFilters } from '../lib/interviewHandoff'
-import { scoreOpportunity } from '../lib/matchOpportunities'
-import { computeMatchScore, resolveMatchScore } from '../lib/matchScore'
+import { scoreOpportunity, compareScored, planForLater, interestTags, FIELD_TO_FOCUS } from '../lib/matchOpportunities'
+import { resolveMatchScore } from '../lib/matchScore'
+import { loadProfile, saveProfile, normalizeProfile } from '../lib/profile'
+import { eligibilityFor, levelRangeText, LEVEL_LABEL } from '../lib/eligibility'
 import { useSavedOpportunities, SAVE_STATUSES } from '../lib/savedOpportunities'
 import { useDeadlineReminders } from '../lib/deadlineReminders'
 import { deadlineCellLabel, deadlineCellSource } from '../lib/deadlineStatus'
@@ -217,13 +219,14 @@ function ReminderControl({ id, reminders }) {
   )
 }
 
-// small "94% match" pill + an expandable, specific "why this matches you" panel — kept
-// deliberately worded as a probability-free "match", never "chance of acceptance"
-function MatchBadge({ score, open, onToggle }) {
+// Eligibility badge + expandable "why you're seeing this". No percentage: the score only orders
+// results, it isn't a calibrated probability, so it is never shown as one.
+function EligibilityBadge({ eligibility, open, onToggle }) {
+  const ok = eligibility.status === 'eligible'
   return (
     <button
       type="button"
-      className={`opp-match-badge ${open ? 'is-open' : ''}`}
+      className={`opp-match-badge opp-elig ${ok ? 'is-eligible' : 'is-unknown'} ${open ? 'is-open' : ''}`}
       onClick={(e) => {
         e.stopPropagation()
         onToggle()
@@ -231,9 +234,9 @@ function MatchBadge({ score, open, onToggle }) {
       aria-expanded={open}
     >
       <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-        <use href="#icon-trending-up" />
+        <use href={ok ? '#icon-badge-check' : '#icon-calendar'} />
       </svg>
-      <span className="opp-match-pct">{score.pct}%</span> match
+      {ok ? 'You qualify' : 'Needs confirmation'}
       <svg className={`opp-match-chevron ${open ? 'is-open' : ''}`} width="11" height="11" viewBox="0 0 24 24" aria-hidden="true">
         <use href="#icon-chevron-down" />
       </svg>
@@ -243,13 +246,10 @@ function MatchBadge({ score, open, onToggle }) {
 
 // exported so the My Opportunities page can render visually identical cards (same
 // component, not a re-implementation) instead of drifting out of sync over time
-export function OpportunityCard({ o, selected, onSelect, onOpenDetail, cardRef, recommendTag, saved, reminders, matchProfile, interviewAnswers, mapContext = true }) {
+export function OpportunityCard({ o, selected, onSelect, onOpenDetail, cardRef, recommendTag, saved, reminders, profile, mapContext = true }) {
   const primary = FIELD_ORDER.find((f) => o.focus.includes(f)) || o.focus[0]
   const [whyOpen, setWhyOpen] = useState(false)
-  const score = useMemo(
-    () => resolveMatchScore(o, { interviewAnswers, matchProfile }),
-    [o, matchProfile, interviewAnswers]
-  )
+  const score = useMemo(() => resolveMatchScore(o, { profile }), [o, profile])
 
   // clicking anywhere on the card selects it (highlights it + pans the map to its pin) and
   // opens the full detail modal, except the actual "View program" link, which should just
@@ -277,7 +277,9 @@ export function OpportunityCard({ o, selected, onSelect, onOpenDetail, cardRef, 
           <div className="opp-card-heading">
             <h3 className="opp-title">{o.name}</h3>
             <div className="opp-org">{o.org}</div>
-            <MatchBadge score={score} open={whyOpen} onToggle={() => setWhyOpen((v) => !v)} />
+            {score.showEligibility && (
+              <EligibilityBadge eligibility={score.eligibility} open={whyOpen} onToggle={() => setWhyOpen((v) => !v)} />
+            )}
           </div>
           <div className="opp-card-actions">
             {reminders && (
@@ -360,19 +362,20 @@ export function OpportunityCard({ o, selected, onSelect, onOpenDetail, cardRef, 
           )}
         </div>
 
-        {whyOpen && (
+        {whyOpen && score.hasProfile && (
           <div className="opp-match-why" onClick={(e) => e.stopPropagation()}>
-            <div className="opp-match-why-head">Why this matches you</div>
-            {score.reasons.length ? (
+            <div className="opp-match-why-head">Why you&rsquo;re seeing this</div>
+            {score.eligibility.status === 'unknown' && (
+              <p className="opp-match-why-empty">
+                This listing doesn&rsquo;t state which grades or years it accepts, so check the official page to confirm you can apply.
+              </p>
+            )}
+            {score.reasons.length > 0 && (
               <ul className="opp-match-why-list">
                 {score.reasons.map((reason, i) => (
                   <li key={i}>{reason}</li>
                 ))}
               </ul>
-            ) : (
-              <p className="opp-match-why-empty">
-                Take the interview for a specific breakdown of why this opportunity fits you.
-              </p>
             )}
           </div>
         )}
@@ -443,7 +446,7 @@ function MajorsFilter({ activeFields, toggleField }) {
   )
 }
 
-export function OpportunityDetailModal({ o, onClose, interviewAnswers, matchProfile, saved, reminders }) {
+export function OpportunityDetailModal({ o, onClose, profile, saved, reminders }) {
   // Escape-to-close, and lock page scroll while open so the backdrop reads as modal, not
   // just an overlapping card
   useEffect(() => {
@@ -459,15 +462,13 @@ export function OpportunityDetailModal({ o, onClose, interviewAnswers, matchProf
     }
   }, [onClose])
 
-  // same resolveMatchScore call the card uses, so a listing never shows one % in the list
-  // and a different one once its modal opens — real interview signal always wins; the
-  // profile-based score (interests/goal picked on this page) is the fallback for a
-  // visitor who hasn't taken the interview yet, same as the card shows.
-  const score = resolveMatchScore(o, { interviewAnswers, matchProfile })
-  const matchRate = {
-    value: score.pct,
-    caption: interviewAnswers ? 'Based on your interview answers' : 'Preview — take the interview for your real match rate',
-  }
+  // same single scorer the card uses, so the list and the modal always agree
+  const score = resolveMatchScore(o, { profile })
+  const eligibilityRow = !score.hasProfile
+    ? null
+    : score.eligibility.status === 'eligible'
+      ? ['Your eligibility', `You qualify at ${LEVEL_LABEL[profile.level] || 'your level'}`, `Open to ${levelRangeText(o.levels)}`]
+      : ['Your eligibility', 'Needs confirmation', "This listing doesn't state which grades or years it accepts"]
 
   // a confirmed deadline (or a confirmed rolling-admissions policy) always names the exact
   // page it was read off — this is the paper trail a "did you just make that up" question
@@ -481,7 +482,7 @@ export function OpportunityDetailModal({ o, onClose, interviewAnswers, matchProf
     ['Eligibility', levelRangeLabel(o.levels) || 'Not confirmed'],
     ['Cost to attend', costLabel(o) || 'Not confirmed'],
     ['Stipend / pay', payLabel(o)],
-    ['Match rate', `${matchRate.value}%`, matchRate.caption],
+    ...(eligibilityRow ? [eligibilityRow] : []),
   ]
 
   return (
@@ -600,7 +601,16 @@ export default function OpportunityExplorer() {
     }
     return handoff
   })
-  const interviewAnswers = interviewHandoff?.answers || null
+  // the canonical student profile: from the interview handoff if there is one, otherwise whatever
+  // an earlier visit saved. Eligibility and ranking both read this single object.
+  const [profile, setProfileState] = useState(() => normalizeProfile(interviewHandoff?.answers) || loadProfile())
+  function updateProfile(patch) {
+    setProfileState((prev) => {
+      const next = normalizeProfile({ ...(prev || {}), ...patch })
+      saveProfile(next)
+      return next
+    })
+  }
   // Filters persist in localStorage (not just across a reload, across an actual return
   // visit — closing the tab, coming back next week) for up to 30 days, so a visitor who
   // customized their view once doesn't land back on generic defaults every time — but
@@ -628,6 +638,15 @@ export default function OpportunityExplorer() {
     'rsly_opp_stipend_only',
     () => Boolean(interviewHandoff?.filters?.stipendOnly)
   )
+  // format preference now lives here (it used to be an interview question): 'summer' and/or
+  // 'year-round' (which also covers academic-year programs); empty = any
+  const [formats, setFormats] = useState(() => {
+    const t = interviewHandoff?.answers?.oppType || []
+    const out = new Set()
+    if (t.includes('summer-program')) out.add('summer')
+    if (t.includes('year-round-program')) out.add('year-round')
+    return out
+  })
   const saved = useSavedOpportunities()
   const reminders = useDeadlineReminders()
   const [sortKey, setSortKey] = useLocalStorageStateWithExpiry('rsly_opp_sort_key', 'recommended')
@@ -771,6 +790,15 @@ export default function OpportunityExplorer() {
     scrollToResults()
   }
 
+  function toggleFormat(key) {
+    setFormats((prev) => {
+      const next = new Set(prev)
+      next.has(key) ? next.delete(key) : next.add(key)
+      return next
+    })
+    scrollToResults()
+  }
+
   function toggleStipendFilter() {
     setStipendOnly((prev) => !prev)
     scrollToResults()
@@ -795,20 +823,17 @@ export default function OpportunityExplorer() {
     )
   }
 
-  // everything the card-level match score can draw on when there's no interview signal:
-  // level/location/format/remote-only fall back to whatever the interview already told
-  // us (or real geolocation for location)
-  const matchProfile = useMemo(
-    () => ({
-      field: interviewAnswers?.field || null,
-      level: interviewAnswers?.level || null,
-      locationCoords: interviewAnswers?.locationCoords || userLocation || null,
-      locationLabel: interviewAnswers?.location || null,
-      remoteOnly: Boolean(interviewAnswers?.remoteOnly),
-      oppType: interviewAnswers?.oppType || null,
-    }),
-    [interviewAnswers, userLocation]
-  )
+  // the profile the scorer actually uses: the student's own interests narrowed to the majors still
+  // ticked on this page, plus the best location we have (their typed city, else geolocation)
+  const scoringProfile = useMemo(() => {
+    if (!profile) return null
+    const stillActive = profile.interests.filter((id) => activeFields.has(FIELD_TO_FOCUS[id]))
+    return {
+      ...profile,
+      interests: stillActive.length ? stillActive : profile.interests,
+      locationCoords: profile.locationCoords || userLocation || null,
+    }
+  }, [profile, activeFields, userLocation])
 
   const filtered = useMemo(() => {
     const list = CANADA_OPPORTUNITIES.filter((o) => {
@@ -833,32 +858,31 @@ export default function OpportunityExplorer() {
 
       if (stipendOnly && !o.paid) return false
 
+      if (formats.size > 0) {
+        const wantsSummer = formats.has('summer') && o.availability === 'summer'
+        const wantsYear = formats.has('year-round') && (o.availability === 'year-round' || o.availability === 'academic-year')
+        if (!wantsSummer && !wantsYear && o.availability !== 'both') return false
+      }
+
+      // hard eligibility: a listing that explicitly excludes the student's exact grade/year is
+      // never shown as a current result (it appears under "Plan for later" instead). Listings that
+      // don't state their levels stay, flagged "Needs confirmation".
+      if (profile?.level && eligibilityFor(o, profile.level).status === 'ineligible') return false
+
       return true
     })
 
-    if (sortKey === 'recommended') {
-      // once real interview answers exist, "recommended" means actual personal fit —
-      // the same scoreOpportunity function that ranked the interview's own matches
-      // screen (field/interest match, eligibility, format, pay, and real distance to the
-      // student), not a school-prestige heuristic with no idea who's looking. Ties still
-      // fall back to the big-name/niche signal rather than dropping it — a mix of
-      // recognizable names and curated picks among equally-good matches, not just the
-      // single highest-scoring school repeated.
-      if (interviewAnswers) {
-        const scoreById = new Map(list.map((o) => [o.id, scoreOpportunity(o, interviewAnswers).pct]))
-        const tierOf = (o) => (bigNameSchool(o.org) ? 0 : NICHE_RANK.has(o.id) ? 1 : 2)
-        return [...list].sort((a, b) => {
-          const pctDiff = scoreById.get(b.id) - scoreById.get(a.id)
-          if (pctDiff !== 0) return pctDiff
-          return tierOf(a) - tierOf(b)
-        })
-      }
+    if ((sortKey === 'recommended' || sortKey === 'best-match') && scoringProfile) {
+      // one shared scorer: relevance among already-eligible listings, ties broken by data quality,
+      // then a known deadline, then name. Never by school prestige.
+      const scored = list.map((o) => ({ o, ...scoreOpportunity(o, scoringProfile) }))
+      return scored.sort(compareScored).map((x) => x.o)
+    }
 
-      // fallback for a visitor who never took the interview: no personal fit signal to
-      // rank by, so lean on curation instead — three tiers: big names first, then the
-      // hand-picked niche list, then everything else — within the big-name and
-      // "everything else" tiers, distance breaks ties once location is known; the niche
-      // tier keeps its own hand-picked order regardless, since that curation IS the point
+    if (sortKey === 'recommended' || sortKey === 'best-match') {
+      // no profile yet (visitor skipped discovery): lean on curation instead. Three tiers: big names
+      // first, then the hand-picked niche list, then everything else; distance breaks ties once
+      // location is known.
       return [...list].sort((a, b) => {
         const tierOf = (o) => (bigNameSchool(o.org) ? 0 : NICHE_RANK.has(o.id) ? 1 : 2)
         const tierA = tierOf(a)
@@ -879,14 +903,9 @@ export default function OpportunityExplorer() {
       })
     }
 
-    if (sortKey === 'best-match') {
-      const scoreById = new Map(list.map((o) => [o.id, computeMatchScore(o, matchProfile).pct]))
-      return [...list].sort((a, b) => scoreById.get(b.id) - scoreById.get(a.id))
-    }
-
     const sortFn = SORTS[sortKey]?.fn
     return sortFn ? [...list].sort(sortFn) : list
-  }, [activeFields, level, costFilters, equityOnly, stipendOnly, sortKey, userLocation, interviewAnswers, matchProfile])
+  }, [activeFields, level, costFilters, equityOnly, stipendOnly, formats, sortKey, userLocation, profile, scoringProfile])
 
   const filteredLenRef = useRef(filtered.length)
   filteredLenRef.current = filtered.length
@@ -899,15 +918,7 @@ export default function OpportunityExplorer() {
 
   useEffect(() => () => clearTimeout(shimmerTimeoutRef.current), [])
 
-  // ask for location as soon as the page loads, rather than waiting on a click — this is
-  // the default sort mode's whole reason for existing, so the permission prompt should
-  // show up immediately instead of behind a button the visitor may never press. Skipped
-  // when the interview already handed off real coordinates above — no need to re-prompt
-  // for permission the student effectively already gave a few seconds ago.
-  useEffect(() => {
-    if (!interviewHandoff?.filters?.locationCoords) requestLocation()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  // location is requested only when the student presses "Use my location" (no automatic prompt)
 
   // one-shot: the filters above were already read into state on mount, so the handoff
   // itself is consumed here and won't leak into a later, unrelated visit to this page
@@ -920,6 +931,30 @@ export default function OpportunityExplorer() {
   }
 
   const activeFieldLabels = FIELD_ORDER.filter((f) => activeFields.has(f)).map((f) => FIELD_META[f].label)
+
+  // removable preference chips: everything currently narrowing the list, in one glanceable row
+  const chips = []
+  if (profile) {
+    for (const id of profile.interests) {
+      const tag = FIELD_TO_FOCUS[id]
+      if (tag && activeFields.has(tag)) {
+        chips.push({ key: `i-${id}`, label: FIELD_META[tag]?.label || id, onRemove: activeFields.size > 1 ? () => toggleField(tag) : null })
+      }
+    }
+    if (profile.level) chips.push({ key: 'lvl', label: LEVEL_LABEL[profile.level] || profile.level, onRemove: () => updateProfile({ level: null }) })
+    if (profile.location) chips.push({ key: 'loc', label: profile.location, onRemove: () => updateProfile({ location: '', locationCoords: null }) })
+  }
+  formats.forEach((f) => chips.push({ key: `f-${f}`, label: f === 'summer' ? 'Summer' : 'Year-round', onRemove: () => toggleFormat(f) }))
+  costFilters.forEach((c) => chips.push({ key: `c-${c}`, label: c === 'free' ? 'Free to attend' : 'Costs money', onRemove: () => toggleCostFilter(c) }))
+  if (stipendOnly) chips.push({ key: 'stipend', label: 'Pays a stipend', onRemove: toggleStipendFilter })
+
+  // programs that explicitly exclude the student's exact level, shown apart (never as results),
+  // with the level that WOULD qualify, so nothing relevant just silently vanishes
+  const later = useMemo(() => {
+    if (!profile?.level) return []
+    const inScope = CANADA_OPPORTUNITIES.filter((o) => o.focus.some((f) => activeFields.has(f)))
+    return planForLater(inScope, profile).slice(0, 8)
+  }, [profile, activeFields])
   const detailOpportunity = detailId ? CANADA_OPPORTUNITIES.find((o) => o.id === detailId) : null
 
   return (
@@ -1008,6 +1043,61 @@ export default function OpportunityExplorer() {
                     {label}
                   </button>
                 ))}
+              </div>
+            </div>
+
+            <div className="opp-side-section">
+              <div className="opp-side-heading opp-side-heading--static">Your grade or year</div>
+              <select
+                className="opp-exact-level"
+                value={profile?.level || ''}
+                onChange={(e) => {
+                  updateProfile({ level: e.target.value || null })
+                  scrollToResults()
+                }}
+                aria-label="Change academic level"
+              >
+                <option value="">Any grade or year</option>
+                <optgroup label="High school">
+                  {['hs-9', 'hs-10', 'hs-11', 'hs-12'].map((id) => (
+                    <option key={id} value={id}>{LEVEL_LABEL[id]}</option>
+                  ))}
+                </optgroup>
+                <optgroup label="Undergraduate">
+                  {['ugrad-1', 'ugrad-2', 'ugrad-3', 'ugrad-4'].map((id) => (
+                    <option key={id} value={id}>{LEVEL_LABEL[id]}</option>
+                  ))}
+                </optgroup>
+              </select>
+              <p className="opp-exact-level-note">Programs that don&rsquo;t accept this level are tucked under &ldquo;Plan for later&rdquo;.</p>
+            </div>
+
+            <div className="opp-side-section">
+              <div className="opp-side-heading opp-side-heading--static">Format</div>
+              <div className="opp-major-list">
+                {[
+                  ['summer', 'Summer program'],
+                  ['year-round', 'Year-round / school year'],
+                ].map(([key, label]) => {
+                  const checked = formats.has(key)
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      className={`opp-major-row is-live ${checked ? 'is-checked' : ''}`}
+                      onClick={() => toggleFormat(key)}
+                    >
+                      <span className="opp-major-check" aria-hidden="true">
+                        {checked && (
+                          <svg width="10" height="8" viewBox="0 0 10 8">
+                            <path d="M1 4.2 3.6 6.8 9 1.2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        )}
+                      </span>
+                      <span className="opp-major-label">{label}</span>
+                    </button>
+                  )
+                })}
               </div>
             </div>
 
@@ -1133,6 +1223,20 @@ export default function OpportunityExplorer() {
                 <span className="opp-locate-note">Location isn't supported here.</span>
               )}
             </div>
+            {chips.length > 0 && (
+              <div className="opp-chips" aria-label="Active preferences">
+                {chips.map((c) => (
+                  <span key={c.key} className="opp-chip">
+                    {c.label}
+                    {c.onRemove && (
+                      <button type="button" className="opp-chip-x" onClick={c.onRemove} aria-label={`Remove ${c.label}`}>
+                        <svg width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>
+                      </button>
+                    )}
+                  </span>
+                ))}
+              </div>
+            )}
             <div ref={listScrollRef} className="opp-list-scroll">
               <div className="opp-list">
                 {filtered.map((o) => (
@@ -1145,8 +1249,7 @@ export default function OpportunityExplorer() {
                     recommendTag={recommendTagFor(o)}
                     saved={saved}
                     reminders={reminders}
-                    matchProfile={matchProfile}
-                    interviewAnswers={interviewAnswers}
+                    profile={scoringProfile}
                     cardRef={(el) => {
                       if (el) cardRefs.current.set(o.id, el)
                       else cardRefs.current.delete(o.id)
@@ -1154,7 +1257,51 @@ export default function OpportunityExplorer() {
                   />
                 ))}
                 {filtered.length === 0 && (
-                  <div className="opp-empty">No opportunities match this combination yet.</div>
+                  <div className="opp-empty">
+                    <p>No opportunities match this combination yet.</p>
+                    <div className="opp-empty-actions">
+                      {(formats.size > 0 || costFilters.size > 0 || stipendOnly || equityOnly) && (
+                        <button
+                          type="button"
+                          className="opp-empty-reset"
+                          onClick={() => {
+                            setFormats(new Set())
+                            setCostFilters(new Set())
+                            setStipendOnly(false)
+                            setEquityOnly(false)
+                          }}
+                        >
+                          Clear format, cost and pay filters
+                        </button>
+                      )}
+                      {activeFields.size < FIELD_ORDER.length && (
+                        <button type="button" className="opp-empty-reset" onClick={() => setActiveFields(new Set(FIELD_ORDER))}>
+                          Include every interest area
+                        </button>
+                      )}
+                      {profile?.level && (
+                        <button type="button" className="opp-empty-reset" onClick={() => updateProfile({ level: null })}>
+                          Show programs for other grades or years
+                        </button>
+                      )}
+                    </div>
+                    <p className="opp-empty-note">Eligibility never gets relaxed for you automatically. Each option above changes only a preference you chose.</p>
+                  </div>
+                )}
+                {later.length > 0 && (
+                  <details className="opp-later">
+                    <summary>Plan for later ({later.length}+)</summary>
+                    <p className="opp-later-note">These don&rsquo;t accept {LEVEL_LABEL[profile.level]} students, so they&rsquo;re not in your results. Here&rsquo;s what each one needs.</p>
+                    <ul>
+                      {later.map(({ o, needs }) => (
+                        <li key={o.id}>
+                          <span className="opp-later-name">{o.name}</span>
+                          <span className="opp-later-org">{o.org}</span>
+                          <span className="opp-later-needs">Open to {needs}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
                 )}
               </div>
             </div>
@@ -1177,8 +1324,7 @@ export default function OpportunityExplorer() {
         <OpportunityDetailModal
           o={detailOpportunity}
           onClose={() => setDetailId(null)}
-          interviewAnswers={interviewAnswers}
-          matchProfile={matchProfile}
+          profile={scoringProfile}
           saved={saved}
           reminders={reminders}
         />

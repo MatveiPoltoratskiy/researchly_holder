@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from '../lib/router'
 import { parseSpokenAnswers } from '../lib/parseSpokenAnswers'
-import { CANADA_OPPORTUNITIES } from '../data/canadaOpportunities'
-import { getTopMatches, explorerHandoffFromAnswers } from '../lib/matchOpportunities'
+import { explorerHandoffFromAnswers } from '../lib/matchOpportunities'
+import { saveProfile } from '../lib/profile'
 import { setInterviewFilters } from '../lib/interviewHandoff'
 import { markInterviewDone } from '../lib/activityTracking'
 import InterviewLoading from './InterviewLoading'
-import InterviewMatches from './InterviewMatches'
 import VoiceWaveBackground from './VoiceWaveBackground'
 
 // Same order as VOICE_STEPS below (the idle screen's promise) so the guided voice flow
@@ -291,17 +290,13 @@ export default function InterviewVoice() {
   const currentStep = VOICE_STEPS[stepIndex]
 
   if (status === 'loading') {
-    return <InterviewLoading onDone={() => { markInterviewDone(); setStatus('matches') }} />
-  }
-
-  if (status === 'matches') {
-    // computed once, right when this phase is entered — same pattern Interview.jsx uses
-    // when the guided quiz finishes normally
-    const matches = getTopMatches(CANADA_OPPORTUNITIES, answersRef.current, 8)
     return (
-      <InterviewMatches
-        matches={matches}
-        onContinue={() => {
+      <InterviewLoading
+        onDone={() => {
+          // straight to the explorer, no intermediate "top matches" gate; the profile is also
+          // saved so My Opportunities and later visits use the same eligibility + ranking
+          markInterviewDone()
+          saveProfile(answersRef.current)
           setInterviewFilters(explorerHandoffFromAnswers(answersRef.current))
           navigate('/opportunities')
         }}

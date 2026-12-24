@@ -7,6 +7,7 @@ import { deadlineCellLabel, countdownTargetDate } from '../lib/deadlineStatus'
 import { useDeadlineCountdown } from '../lib/useDeadlineCountdown'
 import CalendarPickerModal from './CalendarPickerModal'
 import { OpportunityCard, OpportunityDetailModal, recommendTagFor } from './OpportunityExplorer'
+import { loadProfile } from '../lib/profile'
 
 const OPP_BY_ID = new Map(CANADA_OPPORTUNITIES.map((o) => [o.id, o]))
 const STATUS_ORDER = SAVE_STATUSES.map((s) => s.id)
@@ -117,6 +118,7 @@ function DeadlineCard({ o, reminders, onOpenDetail, onOpenCalendarPicker }) {
 export default function MyOpportunities() {
   const saved = useSavedOpportunities()
   const reminders = useDeadlineReminders()
+  const profile = useMemo(() => loadProfile(), [])
   const [statusFilter, setStatusFilter] = useState('all')
   const [detailId, setDetailId] = useState(null)
   const [reminderPickerId, setReminderPickerId] = useState(null)
@@ -229,6 +231,7 @@ export default function MyOpportunities() {
                   saved={saved}
                   reminders={reminders}
                   mapContext={false}
+                  profile={profile}
                 />
               ))}
             </div>
@@ -247,6 +250,7 @@ export default function MyOpportunities() {
         <OpportunityDetailModal
           o={detailOpportunity}
           onClose={() => setDetailId(null)}
+          profile={profile}
           saved={saved}
           reminders={reminders}
         />
