@@ -177,8 +177,8 @@ svg{ display:block; }
   animation: symbol-wave var(--wave-dur, 6s) ease-in-out var(--wave-delay, 0s) infinite;
 }
 @keyframes symbol-wave{
-  0%, 100%{ transform: translate(-50%, calc(-50% - var(--wave-amp, 8px))) rotate(var(--rot, 0deg)); }
-  50%{ transform: translate(-50%, calc(-50% + var(--wave-amp, 8px))) rotate(var(--rot, 0deg)); }
+  0%, 100%{ transform: translate3d(-50%, calc(-50% - var(--wave-amp, 8px)), 0) rotate(var(--rot, 0deg)); }
+  50%{ transform: translate3d(-50%, calc(-50% + var(--wave-amp, 8px)), 0) rotate(var(--rot, 0deg)); }
 }
 @media (prefers-reduced-motion: reduce){ .symbol-field span{ animation:none; } }
 @media (max-width: 900px){ .symbol-field{ display:none; } }
@@ -544,8 +544,8 @@ h1{
   100%{ opacity:1; transform: translate(0,0) rotate(0deg) scale(1); }
 }
 @keyframes mascot-bob{
-  0%,100%{ transform: translateY(0); }
-  50%{ transform: translateY(-6px); }
+  0%,100%{ transform: translate3d(0,0,0); }
+  50%{ transform: translate3d(0,-6px,0); }
 }
 @media (max-width: 900px){
   .hero-mascot{ width:18%; right:-2%; bottom:-8%; }
@@ -739,12 +739,12 @@ h1{
 .plant-leaves{ transform-box: fill-box; transform-origin:50% 100%; animation: tree-sway 4.6s ease-in-out infinite; }
 
 @keyframes tree-sway{
-  0%,100%{ transform: rotate(-1.1deg); }
-  50%{ transform: rotate(1.1deg); }
+  0%,100%{ transform: rotate(-1.1deg) translateZ(0); }
+  50%{ transform: rotate(1.1deg) translateZ(0); }
 }
 @keyframes card-float{
-  0%,100%{ transform: translateY(0); }
-  50%{ transform: translateY(-7px); }
+  0%,100%{ transform: translate3d(0,0,0); }
+  50%{ transform: translate3d(0,-7px,0); }
 }
 @keyframes content-in{ 0%{opacity:0; transform:translateY(16px);} 100%{opacity:1; transform:translateY(0);} }
 
@@ -971,8 +971,8 @@ h1{
   animation: faq-mascot-shadow-pulse 4.6s ease-in-out infinite;
 }
 @keyframes faq-mascot-bob{
-  0%,100%{ transform: rotate(-9deg) translateY(0); }
-  50%{ transform: rotate(-9deg) translateY(-10px); }
+  0%,100%{ transform: rotate(-9deg) translate3d(0,0,0); }
+  50%{ transform: rotate(-9deg) translate3d(0,-10px,0); }
 }
 @keyframes faq-mascot-shadow-pulse{
   0%,100%{ transform: translateX(-50%) scale(1); opacity:.85; }
@@ -1175,10 +1175,10 @@ h1{
   transform: rotate(var(--badge-rot, 0deg));
 }
 @keyframes mascot-bounce{
-  0%,100%{ transform: translateY(0) scale(1,1); }
-  35%{ transform: translateY(-18px) scale(.97,1.04); }
-  55%{ transform: translateY(0) scale(1.06,.93); }
-  75%{ transform: translateY(-4px) scale(.99,1.02); }
+  0%,100%{ transform: translate3d(0,0,0) scale(1,1); }
+  35%{ transform: translate3d(0,-18px,0) scale(.97,1.04); }
+  55%{ transform: translate3d(0,0,0) scale(1.06,.93); }
+  75%{ transform: translate3d(0,-4px,0) scale(.99,1.02); }
 }
 @keyframes mascot-shadow-pulse{
   0%,100%{ transform: translateX(-50%) scale(1); opacity:.8; }
@@ -5170,7 +5170,7 @@ html.is-scrolling .th-hl::before, html.is-scrolling .hw-hl::before{ animation-pl
 .th-float{ will-change:transform; animation: th-in .5s cubic-bezier(.2,.8,.25,1) 0s both, th-bob 6.4s ease-in-out .5s infinite; }
 .th-flank--right .th-float{ animation-delay:.1s, .6s; }
 @keyframes th-in{ from{ opacity:0; transform:translateY(56px); } to{ opacity:1; transform:translateY(0); } }
-@keyframes th-bob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-9px); } }
+@keyframes th-bob{ 0%,100%{ transform:translate3d(0,0,0); } 50%{ transform:translate3d(0,-9px,0); } }
 html.is-scrolling .th-float{ animation-play-state:paused !important; }
 @media (prefers-reduced-motion: reduce){ .th-float{ animation:none; } }
 
@@ -5204,3 +5204,12 @@ html.is-scrolling .th-float{ animation-play-state:paused !important; }
 .hw-tab:focus{ outline:none; }
 .hw-tab:focus-visible{ outline:3px solid #E8702A; outline-offset:4px; border-radius:18px; }
 @media (max-width:900px){ .hw-ico{ width:54px; height:54px; } .hw-tab{ padding:22px 8px 22px 28px; gap:18px; } }
+
+/* ===== idle-lag fix: no CSS `zoom` anywhere above an animated element =====
+   `zoom` on an ancestor pushes every animation inside it (phone float, mascot bob) onto the main
+   thread: style recalculation 60x/s even when the page is idle. The phones are scaled with the
+   `scale` property instead (a plain compositor transform), sized so the on-screen result matches. */
+.th-card-shell{ zoom:1 !important; }
+.th-flank--left .th-card-shell{ max-width:317px; }
+.th-flank--right .th-card-shell{ max-width:308px; }
+.th-phone{ width:113.64%; scale:.88; transform-origin:0 0; margin-bottom:-12%; }
