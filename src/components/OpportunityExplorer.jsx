@@ -388,10 +388,8 @@ function MajorsFilter({ activeFields, toggleField }) {
   const [open, setOpen] = useState(true)
   // live majors first, "Soon" ones pushed to the bottom — sort is stable so within each
   // group the original FIELDS order (tier-1 first, etc) is preserved
-  const orderedFields = useMemo(
-    () => [...FIELDS].sort((a, b) => (LIVE_FIELD_SET.has(b.id) ? 1 : 0) - (LIVE_FIELD_SET.has(a.id) ? 1 : 0)),
-    []
-  )
+  // only the areas we actually have programs for; the greyed-out "Soon" rows were clutter
+  const orderedFields = useMemo(() => FIELDS.filter((f) => LIVE_FIELD_SET.has(f.id)), [])
 
   return (
     <div className="opp-side-section">
@@ -401,7 +399,7 @@ function MajorsFilter({ activeFields, toggleField }) {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
       >
-        Majors
+        Interests
         <svg width="16" height="16" className={`opp-chevron ${open ? 'is-open' : ''}`} aria-hidden="true">
           <use href="#icon-chevron-down" />
         </svg>
@@ -434,8 +432,8 @@ function MajorsFilter({ activeFields, toggleField }) {
                       </svg>
                     )}
                   </span>
+                  <img className="opp-major-pix" src={`/assets/fields/${f.id}.png`} alt="" width="22" height="22" onError={(e) => { e.currentTarget.style.display = 'none' }} />
                   <span className="opp-major-label">{f.label}</span>
-                  {!live && <span className="opp-major-soon">Soon</span>}
                 </button>
               )
             })}
@@ -840,12 +838,6 @@ export default function OpportunityExplorer() {
       const fieldMatch = o.focus.some((f) => activeFields.has(f))
       if (!fieldMatch) return false
 
-      if (level !== 'all') {
-        const levelMatch =
-          level === 'hs' ? o.levels.some((l) => l.startsWith('hs')) : o.levels.some((l) => l.startsWith('ugrad'))
-        if (!levelMatch) return false
-      }
-
       if (costFilters.size > 0) {
         const isFree = o.cost === 0
         const isPaidToAttend = o.cost != null && o.cost > 0
@@ -961,26 +953,8 @@ export default function OpportunityExplorer() {
     <section className="opp-explorer opp-fixed-page">
       <div className="container opp-container opp-container--fill">
         <div className="opp-header">
-          {/* a light version of the interview's ambient symbol field — scoped to just
-              this header band, not the whole page, since the filters/list/map below are
-              dense working UI where floating background text would fight for attention
-              rather than just set a mood */}
-          <div className="opp-header-symbol-field" aria-hidden="true">
-            <SymbolField
-              rows={3}
-              cols={16}
-              opacityRange={[0.1, 0.16]}
-              fontSizeRange={[15, 24]}
-              colors={['var(--symbol-tan)', 'var(--cover-dark)', 'var(--ribbon)', 'var(--gold)']}
-            />
-          </div>
           <div className="opp-header-top">
             <div className="opp-header-left">
-              <div className="opp-header-icon" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24">
-                  <use href="#icon-search" />
-                </svg>
-              </div>
               <h1 className="opp-heading">
                 We <em className="opp-heading-found">found</em>{' '}
                 <span
@@ -1012,14 +986,6 @@ export default function OpportunityExplorer() {
               </Link>
             </div>
           </div>
-          <div className="opp-prioritized">
-            <span>Prioritized for</span>
-            {activeFieldLabels.map((label) => (
-              <span key={label} className="opp-priority-pill">
-                {label}
-              </span>
-            ))}
-          </div>
         </div>
 
         <div className="opp-layout">
@@ -1027,27 +993,7 @@ export default function OpportunityExplorer() {
             <MajorsFilter activeFields={activeFields} toggleField={toggleField} />
 
             <div className="opp-side-section">
-              <div className="opp-side-heading opp-side-heading--static">Level</div>
-              <div className="opp-level-col">
-                {[
-                  ['all', 'All levels'],
-                  ['hs', 'High school'],
-                  ['undergrad', 'Undergrad'],
-                ].map(([key, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    className={`opp-level-btn ${level === key ? 'is-active' : ''}`}
-                    onClick={() => selectLevel(key)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="opp-side-section">
-              <div className="opp-side-heading opp-side-heading--static">Your grade or year</div>
+              <div className="opp-side-heading opp-side-heading--static">Grade or year</div>
               <select
                 className="opp-exact-level"
                 value={profile?.level || ''}
@@ -1069,7 +1015,7 @@ export default function OpportunityExplorer() {
                   ))}
                 </optgroup>
               </select>
-              <p className="opp-exact-level-note">Programs that don&rsquo;t accept this level are tucked under &ldquo;Plan for later&rdquo;.</p>
+
             </div>
 
             <div className="opp-side-section">

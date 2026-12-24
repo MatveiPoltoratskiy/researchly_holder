@@ -4629,3 +4629,63 @@ html.is-scrolling .th-float{ animation-play-state:paused !important; }
 .hw-step-desc{ font-size:clamp(13px,.98vw,15.5px); line-height:1.65; }
 .hw-bar{ width:4px; }
 @media (min-width:901px){ .hw-tabs{ align-self:center; padding-top:0; } }
+
+/* ===== Explorer restyle: our type system + pixel details, minimal chrome ===== */
+:root{ --px-font:"Pixelify Sans", var(--font-title), system-ui, sans-serif; }
+html:has(.opp-explorer) body, .opp-explorer{ background:#FCFAF2; }
+
+/* header: one quiet line, no ambient symbols, no icon tile */
+.opp-header{ background:none; border:0; box-shadow:none; padding:6px 4px 14px; }
+.opp-header-symbol-field, .opp-header-icon, .opp-prioritized{ display:none !important; }
+.opp-header-top{ align-items:center; }
+.opp-heading{ font-family:var(--px-font); font-weight:600; font-size:clamp(26px,2.6vw,38px); letter-spacing:0; color:#1E2238; }
+.opp-heading em, .opp-heading-found{ font-style:normal; }
+.opp-heading-count{ color:#E8702A; }
+.opp-my-opportunities-link{
+  font-family:var(--px-font); font-weight:600; font-size:16px; color:#1E2238; background:#fff; border:2px solid #1E2238; border-radius:0;
+  clip-path:polygon(0px 8px, 0px 4px, 4px 4px, 4px 0px, 8px 0px, calc(100% - 8px) 0px, calc(100% - 4px) 0px, calc(100% - 4px) 4px, 100% 4px, 100% 8px, 100% calc(100% - 8px), 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, calc(100% - 8px) 100%, 8px 100%, 4px 100%, 4px calc(100% - 4px), 0px calc(100% - 4px), 0px calc(100% - 8px)); padding:9px 16px; box-shadow:none;
+}
+.opp-my-opportunities-link:hover{ background:#FFE9D2; border-color:#E8702A; }
+.opp-my-opportunities-count{ background:#E8702A; border-radius:0; font-family:var(--px-font); }
+
+/* sidebar: one clean column */
+.opp-sidebar{ background:none; border:0; box-shadow:none; padding:4px 6px 20px 2px; }
+.opp-side-heading{ font-family:var(--px-font); font-weight:600; font-size:17px; letter-spacing:.02em; text-transform:none; color:#1E2238; }
+.opp-major-row{ padding:9px 6px; gap:10px; border-radius:10px; }
+.opp-major-row:hover{ background:rgba(232,112,42,.08); }
+.opp-major-label{ font-family:"Inter",system-ui,sans-serif; font-weight:600; font-size:14.5px; color:#1E2238; }
+.opp-major-pix{ width:22px; height:22px; object-fit:contain; flex:none; filter:saturate(.8); }
+.opp-major-check{ border-radius:0; border:2px solid rgba(30,34,56,.35); width:18px; height:18px; }
+.opp-major-row.is-checked .opp-major-check{ background:#E8702A; border-color:#E8702A; color:#fff; }
+.opp-exact-level{ font-family:var(--px-font); font-weight:600; font-size:16px; border:2px solid #1E2238; border-radius:0; padding:10px 12px; background:#fff; clip-path:polygon(0px 8px, 0px 4px, 4px 4px, 4px 0px, 8px 0px, calc(100% - 8px) 0px, calc(100% - 4px) 0px, calc(100% - 4px) 4px, 100% 4px, 100% 8px, 100% calc(100% - 8px), 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, calc(100% - 8px) 100%, 8px 100%, 4px 100%, 4px calc(100% - 4px), 0px calc(100% - 4px), 0px calc(100% - 8px)); }
+
+/* toolbar + chips */
+.opp-sort{ font-family:"Inter",system-ui,sans-serif; font-weight:700; font-size:13.5px; }
+.opp-sort select{ border:2px solid rgba(30,34,56,.25); border-radius:0; font-family:"Inter",system-ui,sans-serif; font-weight:600; }
+.opp-locate-btn{
+  font-family:var(--px-font); font-weight:600; font-size:15px; color:#3A2410; background:#F4A24E; border:0; border-radius:0; clip-path:polygon(0px 8px, 0px 4px, 4px 4px, 4px 0px, 8px 0px, calc(100% - 8px) 0px, calc(100% - 4px) 0px, calc(100% - 4px) 4px, 100% 4px, 100% 8px, 100% calc(100% - 8px), 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, calc(100% - 8px) 100%, 8px 100%, 4px 100%, 4px calc(100% - 4px), 0px calc(100% - 4px), 0px calc(100% - 8px));
+  padding:9px 16px; box-shadow:inset 0 3px 0 rgba(255,255,255,.35), inset 0 -4px 0 rgba(120,60,10,.2);
+}
+.opp-locate-btn:hover{ background:#F7AE62; }
+.opp-chip{ font-family:var(--px-font); font-weight:600; font-size:14.5px; border-radius:0; clip-path:polygon(0px 8px, 0px 4px, 4px 4px, 4px 0px, 8px 0px, calc(100% - 8px) 0px, calc(100% - 4px) 0px, calc(100% - 4px) 4px, 100% 4px, 100% 8px, 100% calc(100% - 8px), 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, calc(100% - 8px) 100%, 8px 100%, 4px 100%, 4px calc(100% - 4px), 0px calc(100% - 4px), 0px calc(100% - 8px)); background:#FFF1DF; border:0; padding:6px 8px 6px 14px; color:#3A2410; }
+.opp-chip-x{ border-radius:0; }
+
+/* cards: brand type, square pixel icon tiles, no "click to locate" tooltip */
+.opp-card-select-hint{ display:none !important; }
+.opp-card{ border-radius:18px; border:2px solid rgba(30,34,56,.10); box-shadow:none; background:#fff; }
+.opp-card:hover{ border-color:rgba(232,112,42,.55); }
+.opp-card.is-selected{ border-color:#E8702A; box-shadow:0 0 0 3px rgba(232,112,42,.18); }
+.opp-title{ font-family:var(--font-title), "Plus Jakarta Sans", system-ui, sans-serif; font-weight:800; font-size:clamp(19px,1.5vw,23px); letter-spacing:-.02em; line-height:1.25; color:#1E2238; }
+.opp-org{ font-family:"Inter",system-ui,sans-serif; font-weight:500; color:rgba(30,34,56,.65); }
+.opp-blurb{ font-family:"Inter",system-ui,sans-serif; color:#3A3D58; }
+.opp-detail-item{ font-family:"Inter",system-ui,sans-serif; font-weight:600; font-size:14px; }
+.opp-detail-icon{ border-radius:0; background:#FFE9D2; clip-path:polygon(0px 8px, 0px 4px, 4px 4px, 4px 0px, 8px 0px, calc(100% - 8px) 0px, calc(100% - 4px) 0px, calc(100% - 4px) 4px, 100% 4px, 100% 8px, 100% calc(100% - 8px), 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, calc(100% - 8px) 100%, 8px 100%, 4px 100%, 4px calc(100% - 4px), 0px calc(100% - 4px), 0px calc(100% - 8px)); width:30px; height:30px; }
+.opp-detail-icon svg{ color:#C4511A; }
+.opp-link{ font-family:var(--px-font); font-weight:600; font-size:16px; color:#C4511A; }
+.opp-card-actions button, .opp-card-actions .opp-icon-btn{ border-radius:0; clip-path:polygon(0px 8px, 0px 4px, 4px 4px, 4px 0px, 8px 0px, calc(100% - 8px) 0px, calc(100% - 4px) 0px, calc(100% - 4px) 4px, 100% 4px, 100% 8px, 100% calc(100% - 8px), 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, calc(100% - 8px) 100%, 8px 100%, 4px 100%, 4px calc(100% - 4px), 0px calc(100% - 4px), 0px calc(100% - 8px)); }
+.opp-elig{ border-radius:0; clip-path:polygon(0px 8px, 0px 4px, 4px 4px, 4px 0px, 8px 0px, calc(100% - 8px) 0px, calc(100% - 4px) 0px, calc(100% - 4px) 4px, 100% 4px, 100% 8px, 100% calc(100% - 8px), 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, calc(100% - 8px) 100%, 8px 100%, 4px 100%, 4px calc(100% - 4px), 0px calc(100% - 4px), 0px calc(100% - 8px)); font-family:var(--px-font); font-weight:600; font-size:14.5px; }
+.opp-tag{ border-radius:0; clip-path:polygon(0px 8px, 0px 4px, 4px 4px, 4px 0px, 8px 0px, calc(100% - 8px) 0px, calc(100% - 4px) 0px, calc(100% - 4px) 4px, 100% 4px, 100% 8px, 100% calc(100% - 8px), 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, calc(100% - 8px) 100%, 8px 100%, 4px 100%, 4px calc(100% - 4px), 0px calc(100% - 4px), 0px calc(100% - 8px)); font-family:"Inter",system-ui,sans-serif; font-weight:700; }
+.opp-badge{ border-radius:14px; }
+.opp-later{ border-radius:0; clip-path:polygon(0px 12px, 0px 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0px, 12px 0px, calc(100% - 12px) 0px, calc(100% - 8px) 0px, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% 12px, 100% calc(100% - 12px), 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, calc(100% - 12px) 100%, 12px 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0px calc(100% - 8px), 0px calc(100% - 12px)); }
+.opp-later summary{ font-family:var(--px-font); font-weight:600; font-size:16px; }
+.opp-map-col .opp-map-wrap, .opp-map-col > *{ border-radius:18px; }
