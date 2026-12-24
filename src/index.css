@@ -5025,3 +5025,18 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
 .hw-sub{ font-size:clamp(16px,1.3vw,19px); }
 @media (prefers-reduced-motion: reduce){ .hw-hl{ animation:none; background-size:100% 100%; } .hw-hl::after{ animation:none; } }
 .hw-sub{ max-width:620px; text-wrap:balance; }
+
+/* "Browse all opportunities": flat pixel link in the strip's style instead of a white pill, with less dead space around it */
+.feature-view-all{
+  background:none; border:0; box-shadow:none; padding:4px 2px; margin:6px auto 0;
+  font-family:"Pixelify Sans", var(--font-title), system-ui, sans-serif; font-weight:700; font-size:18px; letter-spacing:.01em;
+  color:#2A1708; border-bottom:3px solid #E8702A; border-radius:0;
+  transition: color .15s ease, gap .2s ease, border-color .15s ease;
+}
+.feature-view-all:hover{ color:#C4511A; gap:12px; transform:none; background:none; }
+.reviews-section{ padding-bottom:0; }
+.reviews-track-wrap{ padding-bottom:14px; }
+
+/* tighter hand-off from the strip into How it works */
+.reviews-track-wrap{ padding-bottom:6px; }
+.hw{ padding-top:clamp(28px,5vh,56px); }

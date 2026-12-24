@@ -3,7 +3,6 @@ import { prefersReducedMotion } from '../lib/motion'
 import { CANADA_OPPORTUNITIES } from '../data/canadaOpportunities'
 import { OrgLogo, iconForOrg } from './OrgLogo'
 import { deadlineCellLabel } from '../lib/deadlineStatus'
-import { Link } from '../lib/router'
 import InterviewCta from './InterviewCta'
 
 // A hand-picked, deliberately varied set of real records from the live dataset — different
@@ -190,10 +189,6 @@ export default function FeaturedOpportunities() {
         </button>
       </div>
 
-      <Link to="/opportunities" className="feature-view-all">
-        Browse all opportunities
-        <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
-      </Link>
     </section>
   )
 }
