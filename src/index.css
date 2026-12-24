@@ -5091,3 +5091,17 @@ html.is-scrolling .fq-guy{ animation-play-state:paused; }
 .th-word{ font-style:normal; }
 .fq-guy{ image-rendering:auto; filter:drop-shadow(0 10px 0 rgba(169,79,30,.14)); }
 .th-hero h1 .th-word-viewport em{ font-size:1.14em; line-height:1.32; }
+
+/* FAQ v4: mascot gets its own centred middle column, mirrored and bigger */
+.fq-card{ grid-template-columns:minmax(0,.85fr) minmax(0,.9fr) minmax(0,1.35fr); }
+.fq-left{ justify-content:space-between; }
+.fq-mid{ display:flex; align-items:center; justify-content:center; }
+.fq-mid .fq-guy-wrap{ flex:none; min-height:0; padding:0; flex-direction:column; gap:14px; }
+.fq-guy{ width:clamp(210px,23vw,360px); scale:-1 1; }
+.fq-mid .fq-guy-shadow{ position:static; margin:0; width:clamp(110px,11vw,170px); height:14px; }
+@media (max-width:1100px){
+  .fq-card{ grid-template-columns:minmax(0,1fr); }
+  .fq-mid{ order:2; } .fq-list{ order:3; } .fq-left{ order:1; gap:22px; }
+  .fq-guy{ width:clamp(170px,42vw,260px); }
+}
+.fq-title{ font-size:clamp(24px,2.7vw,42px); }
