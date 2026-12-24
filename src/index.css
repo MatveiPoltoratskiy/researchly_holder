@@ -4689,3 +4689,10 @@ html:has(.opp-explorer) body, .opp-explorer{ background:#FCFAF2; }
 .opp-later{ border-radius:0; clip-path:polygon(0px 12px, 0px 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0px, 12px 0px, calc(100% - 12px) 0px, calc(100% - 8px) 0px, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% 12px, 100% calc(100% - 12px), 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, calc(100% - 12px) 100%, 12px 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0px calc(100% - 8px), 0px calc(100% - 12px)); }
 .opp-later summary{ font-family:var(--px-font); font-weight:600; font-size:16px; }
 .opp-map-col .opp-map-wrap, .opp-map-col > *{ border-radius:18px; }
+
+/* colourful map, tamed a touch so it sits with the cream/orange palette; bigger icons */
+.opp-map-col .leaflet-tile-pane{ filter:saturate(.9) contrast(.97) brightness(1.02); }
+.opp-major-pix{ width:32px; height:32px; }
+.opp-major-row{ padding:7px 6px; }
+.opp-badge{ width:76px; height:76px; }
+.opp-badge .opp-logo-img{ padding:6px; }

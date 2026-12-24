@@ -171,17 +171,12 @@ export default function OpportunityMap({ opportunities, selectedId, onSelect, us
     // other prominent physical-geography features cluttering the view. (CartoDB's
     // previously-used basemaps.cartocdn.com raster tiles now require a paid API key —
     // Esri's canvas tiles are free with no key/signup and give the same flat grey look.)
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-      attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
+    // Esri World Street Map: a coloured basemap (green parks, blue water, warm land) with labels
+    // already baked in, so no separate reference overlay is needed. Free, no key.
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, FAO, NOAA, USGS',
       maxZoom: 19,
-      maxNativeZoom: 16,
-      minZoom: 2,
-      noWrap: true,
-    }).addTo(map)
-    // Esri splits labels/roads into a separate "reference" overlay on top of the canvas
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
-      maxZoom: 19,
-      maxNativeZoom: 16,
+      maxNativeZoom: 17,
       minZoom: 2,
       noWrap: true,
     }).addTo(map)
