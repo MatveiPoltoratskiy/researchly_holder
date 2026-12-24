@@ -108,7 +108,7 @@ function FieldIcon({ id, meta }) {
       </span>
     )
   }
-  return <img className="interview-field-pix" src={`/assets/fields/${id}.png`} alt="" width="72" height="72" onError={() => setFailed(true)} />
+  return <img className="interview-field-pix" src={`/assets/fields/${id}.png`} alt="" width="96" height="96" onError={() => setFailed(true)} />
 }
 
 function InterestTile({ f, order, disabled, onClick }) {

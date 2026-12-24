@@ -4588,3 +4588,6 @@ html.is-scrolling .th-float{ animation-play-state:paused !important; }
 .interview-grade-grid .interview-option-row{ min-height:74px; }
 .interview-grade-grid .interview-option-label{ font-size:19px; }
 .interview-grid--field .interview-field-card{ justify-content:flex-start; padding-top:24px; }
+.interview-field-pix{ width:92px; height:92px; image-rendering:auto; }
+.interview-grid--field .interview-field-card{ min-height:200px; padding-top:20px; gap:10px; }
+@media (max-width:560px){ .interview-field-pix{ width:64px; height:64px; } .interview-grid--field .interview-field-card{ min-height:150px; } }
