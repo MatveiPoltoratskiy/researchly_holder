@@ -151,7 +151,7 @@ export default function Hero() {
           <h1>
             Come <FlickerWord />
             <br />
-            Leave with a research path.
+            Leave with a <span className="th-hl">research path.</span>
           </h1>
           <p className="th-sub">
             Answer <mark className="th-mark">5 quick questions.</mark> Get research opportunities that fit you,{' '}
@@ -159,7 +159,12 @@ export default function Hero() {
           </p>
           <div className="th-cta-wrap">
             <span className="th-cta-pixel">
-              <InterviewCta className="th-cta-btn">Find my free opportunities →</InterviewCta>
+              <InterviewCta className="th-cta-btn">
+                <span className="th-cta-label">Find my free opportunities</span>
+                <span className="th-cta-arrow" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                </span>
+              </InterviewCta>
             </span>
             <p className="th-cta-hint">Used by <strong>3,000+</strong> students</p>
           </div>

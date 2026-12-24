@@ -4720,3 +4720,78 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
   clip-path: polygon(3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px), 0 3px, 3px 3px);
 }
 .th-mark--solid{ background:#FF9A3D; color:#3B2205; box-shadow: inset 0 -3px 0 rgba(0,0,0,.14); }
+
+/* ===== hero polish v4 ===== */
+/* headline: lighter weight and a much fainter pixel shadow; one phrase gets a live highlighter sweep */
+.th-hero h1{ font-weight:700; text-shadow: 3px 3px 0 rgba(255,154,61,.22), 6px 6px 0 rgba(255,154,61,.09); }
+.th-hl{
+  background: linear-gradient(transparent 62%, rgba(255,154,61,.55) 62%) no-repeat left / 0% 100%;
+  animation: th-hl-sweep 5.2s ease-in-out 1.4s infinite;
+  padding:0 .06em;
+}
+@keyframes th-hl-sweep{
+  0%{ background-size:0% 100%; }
+  28%,78%{ background-size:100% 100%; }
+  100%{ background-size:100% 100%; opacity:1; }
+}
+@media (prefers-reduced-motion: reduce){ .th-hl{ animation:none; background-size:100% 100%; } }
+
+/* phones: smaller, spread apart, and they bounce up from under the reviews strip */
+.th-flank--left{ padding-left:clamp(48px,7vw,130px); }
+.th-flank--right{ padding-right:clamp(120px,12vw,230px); }
+.th-flank--left .th-card-shell{ max-width:300px; }
+.th-flank--right .th-card-shell{ max-width:300px; }
+.th-card-shell{
+  animation: th-pop 1.15s cubic-bezier(.34,1.5,.5,1) .35s both, card-float-th 6.4s ease-in-out 1.7s infinite;
+}
+.th-flank--right .th-card-shell{ animation-delay:.6s, 1.9s; }
+@keyframes th-pop{
+  0%{ transform: translateY(calc(var(--stagger,0px) + 115%)) rotate(var(--rot,0)); }
+  100%{ transform: translateY(var(--stagger,0px)) rotate(var(--rot,0)); }
+}
+@media (prefers-reduced-motion: reduce){ .th-card-shell{ animation:none; transform: translateY(var(--stagger,0px)) rotate(var(--rot,0)); } }
+
+/* CTA: smooth, glowing pill; swaps to black on hover, arrow slides, shine sweeps across */
+.th-cta-pixel{ filter:none; }
+.th-cta-btn{
+  position:relative; overflow:hidden; clip-path:none; isolation:isolate;
+  display:inline-flex; align-items:center; gap:14px; border-radius:999px;
+  padding:14px 14px 14px 34px;
+  font-family: var(--font-title), "Plus Jakarta Sans", system-ui, sans-serif; font-weight:800; font-size:19px; letter-spacing:-.01em;
+  color:#fff; background: linear-gradient(180deg, #FF8A2B 0%, #F2641A 100%);
+  box-shadow: 0 1px 0 rgba(255,255,255,.45) inset, 0 -3px 0 rgba(150,50,0,.25) inset, 0 14px 30px -10px rgba(242,100,26,.7), 0 0 0 0 rgba(242,100,26,.45);
+  transition: background .25s ease, color .25s ease, transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .25s ease;
+  animation: th-cta-ring 2.8s ease-out 2.2s infinite;
+}
+.th-cta-btn::after{
+  content:""; position:absolute; inset:0; z-index:-1; transform:translateX(-120%) skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent); width:45%;
+  animation: th-cta-shine 3.4s ease-in-out 2.6s infinite;
+}
+.th-cta-arrow{
+  width:38px; height:38px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
+  background:#fff; color:#F2641A; transition: transform .25s cubic-bezier(.34,1.56,.64,1), background .25s ease, color .25s ease;
+}
+.th-cta-btn:hover{
+  background: linear-gradient(180deg, #2B2F4A 0%, #14172B 100%); color:#fff; transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 20px 34px -12px rgba(20,23,43,.7), 0 0 0 5px rgba(255,154,61,.35);
+  animation:none;
+}
+.th-cta-btn:hover .th-cta-arrow{ transform: translateX(4px) rotate(-12deg); background:#FF9A3D; color:#14172B; }
+.th-cta-btn:active{ transform: translateY(1px) scale(.97); }
+.th-cta-btn:focus-visible{ outline:3px solid #14172B; outline-offset:4px; }
+@keyframes th-cta-ring{
+  0%{ box-shadow: 0 1px 0 rgba(255,255,255,.45) inset, 0 -3px 0 rgba(150,50,0,.25) inset, 0 14px 30px -10px rgba(242,100,26,.7), 0 0 0 0 rgba(242,100,26,.45); }
+  70%,100%{ box-shadow: 0 1px 0 rgba(255,255,255,.45) inset, 0 -3px 0 rgba(150,50,0,.25) inset, 0 14px 30px -10px rgba(242,100,26,.7), 0 0 0 18px rgba(242,100,26,0); }
+}
+@keyframes th-cta-shine{ 0%,55%{ transform:translateX(-120%) skewX(-20deg); } 100%{ transform:translateX(330%) skewX(-20deg); } }
+@media (prefers-reduced-motion: reduce){ .th-cta-btn, .th-cta-btn::after{ animation:none; } }
+.th-flank--left .th-card-shell{ max-width:330px; }
+.th-flank--right .th-card-shell{ max-width:322px; }
+/* scale the finished phone (not its width) so the card text keeps its original wrapping */
+.th-card-shell{ zoom:.88; }
+.th-flank--left .th-card-shell{ max-width:360px; }
+.th-flank--right .th-card-shell{ max-width:350px; }
+.th-flank--left{ padding-left:clamp(30px,4vw,80px); }
+.th-flank--right{ padding-right:clamp(40px,5vw,100px); }
+.th-flank--right{ padding-right:clamp(70px,7vw,130px); }
