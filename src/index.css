@@ -5000,3 +5000,11 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
 
 /* 4) sections far below the fold skip layout/paint until they scroll near */
 .faq-section{ content-visibility:auto; contain-intrinsic-size: auto 900px; }
+
+/* How it works header: left-aligned, pixel face, smaller */
+.hw-head{ text-align:left; margin-bottom: clamp(32px,5vh,56px); }
+.hw-title{
+  font-family:"Pixelify Sans", var(--font-title), system-ui, sans-serif; font-weight:600; letter-spacing:0;
+  font-size:clamp(28px,3.3vw,46px); line-height:1.15; color:#1E2238;
+}
+.hw-sub{ margin:12px 0 0; max-width:480px; font-size:clamp(15px,1.15vw,17.5px); }
