@@ -34,9 +34,7 @@ export default function Navbar() {
           <Link className="nav-link" to="/contact">
             Contact
           </Link>
-          <Link className="nav-link" to="/professor-finder">
-            Professor Finder
-          </Link>
+          {/* Professor Finder is hidden for now (see SHOW_PROFESSOR_FINDER in App.jsx) */}
           <InterviewCta className="nav-cta">Get your Opportunities</InterviewCta>
         </div>
       </div>

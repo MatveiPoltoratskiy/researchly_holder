@@ -4611,3 +4611,21 @@ html.is-scrolling .th-float{ animation-play-state:paused !important; }
 .interview-grade-grid .interview-num-badge{ font-weight:700; font-size:22px; }
 .interview-level-group-label{ font-size:16px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; }
 .interview-secondary-btn, .interview-text-btn{ font-weight:600; }
+
+/* How it works v6: steps list is smaller and sits beside the heading (uses the empty top-right area).
+   Heading + image stack in the left column, the steps run the full height of the right column. */
+@media (min-width:901px){
+  .hw{ display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); column-gap:clamp(36px,5vw,88px); align-items:start; }
+  .hw-grid{ display:contents; }
+  .hw-head{ grid-column:1; grid-row:1; margin-bottom:clamp(24px,4vh,44px); }
+  .hw-visual{ grid-column:1; grid-row:2; }
+  .hw-tabs{ grid-column:2; grid-row:1 / span 2; align-self:start; padding-top:clamp(8px,2vh,28px); }
+  .hw-cta{ grid-column:1 / -1; grid-row:3; }
+}
+.hw-tab{ padding:20px 8px 20px 30px; gap:18px; }
+.hw-ico{ width:52px; height:52px; border-radius:16px; }
+.hw-ico svg{ width:24px; height:24px; }
+.hw-step-title{ font-size:clamp(17px,1.5vw,23px); }
+.hw-step-desc{ font-size:clamp(13px,.98vw,15.5px); line-height:1.65; }
+.hw-bar{ width:4px; }
+@media (min-width:901px){ .hw-tabs{ align-self:center; padding-top:0; } }

@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import IconSprite from './components/IconSprite'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
@@ -23,6 +23,18 @@ const Interview = lazy(() => import('./components/Interview'))
 const MyOpportunities = lazy(() => import('./components/MyOpportunities'))
 const ProfessorFinder = lazy(() => import('./components/ProfessorFinder'))
 const ProfessorDirectory = lazy(() => import('./components/ProfessorDirectory'))
+
+// Flip to true to bring the Professor Finder back (route + navbar link, see Navbar.jsx).
+const SHOW_PROFESSOR_FINDER = false
+
+// hidden routes bounce visitors to the home page instead of showing a dead page
+function GoHome() {
+  const { navigate } = useRouter()
+  useEffect(() => {
+    navigate('/')
+  }, [navigate])
+  return null
+}
 
 function Page() {
   const { path } = useRouter()
@@ -55,6 +67,7 @@ function Page() {
   }
 
   if (path === '/professor-finder' || path === '/professor-directory') {
+    if (!SHOW_PROFESSOR_FINDER) return <GoHome />
     return (
       <>
         <IconSprite />
