@@ -4882,3 +4882,8 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
 /* subtitle: one calm line, no highlights */
 .th-sub{ max-width:none; font-size:clamp(17px,1.35vw,21px); font-weight:500; line-height:1.4; color:#3A3D58; margin-bottom:26px; text-wrap:nowrap; }
 @media (max-width:900px){ .th-sub{ text-wrap:balance; max-width:420px; } }
+/* tighter gap between the label and the cards; label a touch heavier */
+.reviews-head{ margin-bottom:0; }
+.reviews-kicker{ padding:2px 0 0; font-size:21px; color:#2A1708; -webkit-text-stroke:.5px #2A1708; }
+.reviews-track-wrap{ padding-top:4px; }
+.reviews-section{ padding-top:2px; }
