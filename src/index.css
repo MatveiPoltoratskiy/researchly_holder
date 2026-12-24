@@ -4893,3 +4893,63 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
 .reviews-section{ padding-top:0; }
 /* comfortable breathing room between the label and the cards */
 .reviews-track-wrap{ padding-top:12px; margin-top:6px; }
+
+/* ===== How it works v2: tabbed, template-style layout ===== */
+.hw{ position:relative; z-index:5; max-width:1180px; margin:0 auto; padding: clamp(64px,9vh,110px) 24px clamp(72px,10vh,120px); background:none; }
+.hw-head{ text-align:center; margin-bottom: clamp(36px,6vh,64px); }
+.hw-kicker{ margin:0 0 10px; font-family:"Pixelify Sans", var(--font-title), system-ui, sans-serif; font-size:17px; font-weight:600; color:#C4511A; letter-spacing:.02em; }
+.hw-title{ margin:0; font-family: var(--font-title), "Plus Jakarta Sans", system-ui, sans-serif; font-weight:800; font-size:clamp(36px,4.4vw,58px); letter-spacing:-.03em; color:#1E2238; line-height:1.05; }
+.hw-sub{ margin:14px auto 0; max-width:520px; font-family:"Inter",system-ui,sans-serif; font-size:17px; line-height:1.5; color: rgba(30,34,56,.66); }
+
+.hw-grid{ display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:clamp(32px,5vw,72px); align-items:center; }
+.hw-visual{ position:relative; }
+.hw-frame{
+  position:relative; aspect-ratio:4 / 3; border-radius:30px; overflow:hidden;
+  background: linear-gradient(160deg, #FFF3E0 0%, #FBE2C2 100%);
+  border:2px solid rgba(255,154,61,.45);
+  box-shadow: 0 30px 50px -30px rgba(169,79,30,.45), 0 8px 18px -10px rgba(30,37,64,.2);
+  animation: hw-swap .45s cubic-bezier(.22,.85,.32,1) both;
+}
+@keyframes hw-swap{ from{ opacity:0; transform:translateY(10px) scale(.985); } to{ opacity:1; transform:none; } }
+.hw-img{ display:block; width:100%; height:100%; object-fit:cover; }
+.hw-placeholder{
+  position:absolute; inset:14px; border-radius:20px; border:2px dashed rgba(196,81,26,.4);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; text-align:center;
+  background: repeating-linear-gradient(45deg, rgba(255,154,61,.06) 0 14px, transparent 14px 28px);
+}
+.hw-ph-num{ font-family:"Pixelify Sans", var(--font-title), system-ui, sans-serif; font-weight:700; font-size:64px; line-height:1; color:#E8702A; }
+.hw-ph-tag{ font-family:"Pixelify Sans", var(--font-title), system-ui, sans-serif; font-size:15px; letter-spacing:.08em; color:#7A4210; }
+.hw-ph-file{ font-family:"SF Mono", ui-monospace, monospace; font-size:12px; color: rgba(30,34,56,.5); }
+
+.hw-tabs{ display:flex; flex-direction:column; }
+.hw-tab{
+  position:relative; display:flex; align-items:flex-start; gap:16px; text-align:left; width:100%;
+  padding:20px 8px 20px 26px; background:none; border:0; cursor:pointer; color:inherit;
+  transition: opacity .25s ease;
+}
+.hw-tab:not(.is-on){ opacity:.62; }
+.hw-tab:hover{ opacity:1; }
+.hw-bar{ position:absolute; left:0; top:12px; bottom:12px; width:3px; border-radius:3px; background: rgba(30,34,56,.12); overflow:hidden; }
+.hw-bar-fill{ position:absolute; left:0; top:0; width:100%; height:100%; background:#E8702A; transform-origin:top; transform:scaleY(0); animation: hw-fill linear forwards; }
+.hw-bar-fill.is-static{ transform:none; animation:none; }
+@keyframes hw-fill{ to{ transform:scaleY(1); } }
+.hw-ico{
+  flex:none; width:46px; height:46px; border-radius:14px; display:flex; align-items:center; justify-content:center;
+  background:#fff; border:1.5px solid rgba(30,34,56,.12); color:#7A4210; transition: background .25s ease, color .25s ease, border-color .25s ease;
+}
+.hw-tab.is-on .hw-ico{ background:#FFD9B0; border-color:#FFB866; color:#C4511A; }
+.hw-copy{ display:flex; flex-direction:column; gap:6px; min-width:0; }
+.hw-step-title{ font-family: var(--font-title), "Plus Jakarta Sans", system-ui, sans-serif; font-weight:800; font-size:19px; letter-spacing:-.015em; color:#1E2238; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.hw-soon{ font-style:normal; font-family:"Inter",system-ui,sans-serif; font-size:11px; font-weight:700; color:#7A4210; background:rgba(255,154,61,.2); border-radius:999px; padding:3px 9px; }
+.hw-step-desc{ font-family:"Inter",system-ui,sans-serif; font-size:15px; line-height:1.55; color: rgba(30,34,56,.68); }
+.hw-tab:not(.is-on) .hw-step-desc{ display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; }
+.hw-tab:focus-visible{ outline:3px solid #1E2238; outline-offset:2px; border-radius:12px; }
+
+.hw-cta{ display:flex; flex-direction:column; align-items:center; gap:16px; margin-top:clamp(48px,7vh,80px); text-align:center; }
+.hw-cta p{ margin:0; font-family: var(--font-title), "Plus Jakarta Sans", system-ui, sans-serif; font-weight:800; font-size:24px; letter-spacing:-.02em; color:#1E2238; }
+
+@media (max-width:900px){
+  .hw-grid{ grid-template-columns:minmax(0,1fr); }
+  .hw-visual{ order:-1; }
+}
+@media (prefers-reduced-motion: reduce){ .hw-frame{ animation:none; } }
