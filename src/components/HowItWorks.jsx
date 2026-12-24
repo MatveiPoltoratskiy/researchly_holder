@@ -89,7 +89,7 @@ export default function HowItWorks() {
   return (
     <section className="hw container" id="how-it-works" ref={sectionRef}>
       <div className="hw-head">
-        <h2 className="hw-title">Less searching,<br />more researching.</h2>
+        <h2 className="hw-title">Less searching,<br />more <span className="hw-hl">researching.</span></h2>
         <p className="hw-sub">Answer a few questions and get a short list that fits you.</p>
       </div>
 
