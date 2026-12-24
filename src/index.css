@@ -4887,3 +4887,7 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
 .reviews-kicker{ padding:2px 0 0; font-size:21px; color:#2A1708; -webkit-text-stroke:.5px #2A1708; }
 .reviews-track-wrap{ padding-top:4px; }
 .reviews-section{ padding-top:2px; }
+/* even tighter: cards tucked right up under the label */
+.reviews-kicker{ padding:0; line-height:1.1; }
+.reviews-track-wrap{ padding-top:0; margin-top:-4px; }
+.reviews-section{ padding-top:0; }
