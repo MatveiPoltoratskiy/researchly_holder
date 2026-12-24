@@ -4637,3 +4637,50 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
 
 /* a touch more color on the pixel scene */
 .scene-img--pixel{ filter: saturate(1.25) brightness(1.02); }
+
+/* ===== pixel treatment for the hero phones + button ===== */
+/* right phone (coded): the bezel is drawn on ::before so the stair-step clip-path doesn't also
+   clip the mascot that perches beside it; hard-edged flat graphite instead of the glossy gradient */
+.th-phone{
+  background:none; box-shadow:none; border-radius:0; padding:12px 12px 14px;
+}
+.th-phone::before{
+  content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
+  background:#161A1B; box-shadow: inset 8px 8px 0 #2E3234, inset -8px -8px 0 #101314;
+  clip-path:polygon(0px 32px, 0px 24px, 8px 24px, 8px 16px, 16px 16px, 16px 8px, 24px 8px, 24px 0px, 32px 0px, calc(100% - 32px) 0px, calc(100% - 24px) 0px, calc(100% - 24px) 8px, calc(100% - 16px) 8px, calc(100% - 16px) 16px, calc(100% - 8px) 16px, calc(100% - 8px) 24px, 100% 24px, 100% 32px, 100% calc(100% - 32px), 100% calc(100% - 24px), calc(100% - 8px) calc(100% - 24px), calc(100% - 8px) calc(100% - 16px), calc(100% - 16px) calc(100% - 16px), calc(100% - 16px) calc(100% - 8px), calc(100% - 24px) calc(100% - 8px), calc(100% - 24px) 100%, calc(100% - 32px) 100%, 32px 100%, 24px 100%, 24px calc(100% - 8px), 16px calc(100% - 8px), 16px calc(100% - 16px), 8px calc(100% - 16px), 8px calc(100% - 24px), 0px calc(100% - 24px), 0px calc(100% - 32px));
+}
+.th-flank--right .th-card-shell{ filter: drop-shadow(0 30px 34px rgba(30,37,64,.3)) drop-shadow(0 6px 10px rgba(30,37,64,.16)); }
+.th-phone-screen{ border-radius:0; clip-path:polygon(0px 24px, 0px 16px, 8px 16px, 8px 8px, 16px 8px, 16px 0px, 24px 0px, calc(100% - 24px) 0px, calc(100% - 16px) 0px, calc(100% - 16px) 8px, calc(100% - 8px) 8px, calc(100% - 8px) 16px, 100% 16px, 100% 24px, 100% calc(100% - 24px), 100% calc(100% - 16px), calc(100% - 8px) calc(100% - 16px), calc(100% - 8px) calc(100% - 8px), calc(100% - 16px) calc(100% - 8px), calc(100% - 16px) 100%, calc(100% - 24px) 100%, 24px 100%, 16px 100%, 16px calc(100% - 8px), 8px calc(100% - 8px), 8px calc(100% - 16px), 0px calc(100% - 16px), 0px calc(100% - 24px)); z-index:1; }
+.th-phone-notch{ width:88px; height:16px; border-radius:0; background:#161A1B; top:12px; clip-path:polygon(0px 8px, 0px 4px, 4px 4px, 4px 0px, 8px 0px, calc(100% - 8px) 0px, calc(100% - 4px) 0px, calc(100% - 4px) 4px, 100% 4px, 100% 8px, 100% calc(100% - 8px), 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, calc(100% - 8px) 100%, 8px 100%, 4px 100%, 4px calc(100% - 4px), 0px calc(100% - 4px), 0px calc(100% - 8px)); z-index:3; }
+.th-phone-camera{ border-radius:0; width:8px; height:8px; background:#2E3234; top:16px; }
+.th-phone-btn{ display:none; }
+
+/* CTA button: stair-step corners, flat colour, pixel bevel and a hard drop edge */
+.th-cta-pixel{ display:inline-block; filter: drop-shadow(0 6px 0 #B85F10) drop-shadow(0 16px 14px rgba(169,79,30,.28)); }
+.th-cta-btn{
+  font-family:"Pixelify Sans", var(--font-title), system-ui, sans-serif; font-weight:700; font-size:20px; letter-spacing:.01em;
+  background:#FF9A3D; border-radius:0; clip-path:polygon(0px 12px, 0px 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0px, 12px 0px, calc(100% - 12px) 0px, calc(100% - 8px) 0px, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% 12px, 100% calc(100% - 12px), 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, calc(100% - 12px) 100%, 12px 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0px calc(100% - 8px), 0px calc(100% - 12px));
+  box-shadow: inset 0 4px 0 rgba(255,255,255,.38), inset 0 -5px 0 rgba(0,0,0,.14);
+  transition: transform .1s ease;
+}
+.th-cta-btn:hover{ transform: translateY(3px); box-shadow: inset 0 4px 0 rgba(255,255,255,.38), inset 0 -5px 0 rgba(0,0,0,.14); }
+.th-cta-btn:active{ transform: translateY(5px); }
+.th-cta-pixel{ transition: filter .1s ease; }
+
+/* "Used by 3,000+ students": bigger, darker, pixel face, orange number on a highlight */
+.th-cta-hint{
+  font-family:"Pixelify Sans", var(--font-title), system-ui, sans-serif; font-size:18px; font-weight:600;
+  color: var(--navy); letter-spacing:.01em; margin-top:6px;
+}
+.th-cta-hint strong{
+  font-weight:700; color:#E8702A; padding:0 5px; margin:0 1px;
+  background: linear-gradient(transparent 58%, rgba(255,154,61,.32) 58%);
+}
+
+/* make the number pop: solid orange pixel badge with dark text */
+.th-cta-hint{ display:inline-flex; align-items:center; gap:8px; font-size:19px; color:#151515; }
+.th-cta-hint strong{
+  margin:0; padding:3px 11px; color:#3B2205; background:#FF9A3D; font-size:20px;
+  clip-path: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 4px 4px);
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,.16);
+}

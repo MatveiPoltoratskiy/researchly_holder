@@ -136,7 +136,7 @@ export default function Hero() {
                 natural camera-angle tilt from a dead-straight bezel, so the map/banner inside
                 looked crooked. Using the photo as a single unit keeps everything consistent,
                 masked out of its own background/props so it drops into the scene cleanly. */}
-            <img className="th-phone-image" src="/assets/hero-phone-map.png" alt="" data-tilt />
+            <img className="th-phone-image" src="/assets/hero-phone-map-pixel.png" alt="" data-tilt />
           </div>
         </div>
 
@@ -151,8 +151,10 @@ export default function Hero() {
             helps you find research opportunities that actually fit you.
           </p>
           <div className="th-cta-wrap">
-            <InterviewCta className="th-cta-btn">Find my free opportunities →</InterviewCta>
-            <p className="th-cta-hint">Used by 3,000+ students.</p>
+            <span className="th-cta-pixel">
+              <InterviewCta className="th-cta-btn">Find my free opportunities →</InterviewCta>
+            </span>
+            <p className="th-cta-hint">Used by <strong>3,000+</strong> students</p>
           </div>
         </div>
 
