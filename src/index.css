@@ -5173,3 +5173,15 @@ html.is-scrolling .th-hl::before, html.is-scrolling .hw-hl::before{ animation-pl
 @keyframes th-bob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-9px); } }
 html.is-scrolling .th-float{ animation-play-state:paused !important; }
 @media (prefers-reduced-motion: reduce){ .th-float{ animation:none; } }
+
+/* How it works v4: the screenshot fills the frame edge to edge; the ONLY border is the orange rounded stroke */
+.hw-frame{
+  border:4px solid #E8702A; border-radius:34px; box-shadow:none; background:#FCFAF2; overflow:hidden; aspect-ratio:4 / 3;
+}
+.hw-img{ width:100%; height:100%; object-fit:cover; object-position:center; display:block; }
+
+/* Chivo Mono: a sturdy, slightly technical monospace that sits with the pixel title instead of the usual UI sans */
+.hw-sub, .hw-step-title, .hw-step-desc{ font-family:"Chivo Mono", ui-monospace, "SF Mono", Menlo, monospace; }
+.hw-step-title{ font-weight:700; font-size:clamp(18px,1.5vw,22px); letter-spacing:-.015em; line-height:1.3; }
+.hw-step-desc{ font-weight:400; font-size:clamp(13.5px,1vw,15px); line-height:1.7; letter-spacing:0; }
+.hw-sub{ font-size:clamp(14px,1.1vw,16px); line-height:1.6; }
