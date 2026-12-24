@@ -4596,3 +4596,18 @@ html.is-scrolling .th-float{ animation-play-state:paused !important; }
 .interview-field-card.is-selected .interview-field-pix{ filter:saturate(.9); }
 .interview-grid--field .interview-field-card{ min-height:184px; }
 @media (max-width:560px){ .interview-field-pix{ width:58px; height:58px; } .interview-grid--field .interview-field-card{ min-height:140px; } }
+
+/* level + location steps: same 8-bit face as the rest of the interview */
+.interview-track-card .interview-field-label,
+.interview-grade-grid .interview-option-label,
+.interview-grade-grid .interview-num-badge,
+.interview-level-group-label,
+.interview-secondary-btn,
+.interview-text-btn,
+.interview-location-input{ font-family:"Pixelify Sans", var(--font-title), system-ui, sans-serif; }
+.interview-track-card .interview-field-label{ font-size:clamp(20px,1.8vw,26px); font-weight:600; }
+.interview-track-card .interview-field-blurb{ font-family:"Pixelify Sans", system-ui, sans-serif; font-size:16px; color:rgba(30,34,56,.6); }
+.interview-grade-grid .interview-option-label{ font-size:22px; font-weight:600; }
+.interview-grade-grid .interview-num-badge{ font-weight:700; font-size:22px; }
+.interview-level-group-label{ font-size:16px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; }
+.interview-secondary-btn, .interview-text-btn{ font-weight:600; }
