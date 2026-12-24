@@ -4742,12 +4742,13 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
 .th-flank--left .th-card-shell{ max-width:300px; }
 .th-flank--right .th-card-shell{ max-width:300px; }
 .th-card-shell{
-  animation: th-pop 1.15s cubic-bezier(.34,1.5,.5,1) .35s both, card-float-th 6.4s ease-in-out 1.7s infinite;
+  animation: th-pop .5s cubic-bezier(.2,.8,.25,1) 0s both, card-float-th 6.4s ease-in-out .5s infinite;
 }
-.th-flank--right .th-card-shell{ animation-delay:.6s, 1.9s; }
+.th-flank--right .th-card-shell{ animation-delay:.1s, .6s; }
+/* a short, simple slide-up and fade (no overshoot, no long travel): the phones are in place in ~0.5s */
 @keyframes th-pop{
-  0%{ transform: translateY(calc(var(--stagger,0px) + 115%)) rotate(var(--rot,0)); }
-  100%{ transform: translateY(var(--stagger,0px)) rotate(var(--rot,0)); }
+  0%{ opacity:0; transform: translateY(calc(var(--stagger,0px) + 56px)) rotate(var(--rot,0)); }
+  100%{ opacity:1; transform: translateY(var(--stagger,0px)) rotate(var(--rot,0)); }
 }
 @media (prefers-reduced-motion: reduce){ .th-card-shell{ animation:none; transform: translateY(var(--stagger,0px)) rotate(var(--rot,0)); } }
 
@@ -5134,3 +5135,41 @@ html.is-scrolling .faq-mascot{ animation-play-state:paused !important; }
 /* every floating symbol that animates becomes its own GPU layer: animate one in three (the rest hold
    still), which looks nearly the same but cuts the layers the compositor must manage while scrolling */
 .symbol-field span:not(:nth-child(3n)){ animation:none; }
+
+/* opportunities strip, auto mode: compositor-only drift (see FeaturedOpportunities.jsx) */
+.reviews-track.is-auto{ animation: rt-drift var(--rt-dur, 60s) linear infinite; will-change:transform; }
+@keyframes rt-drift{ to{ transform: translateX(calc(-1 * var(--rt-w, 0px))); } }
+.reviews-track-wrap:hover .reviews-track.is-auto{ animation-play-state:paused; }
+html.is-scrolling .reviews-track.is-auto{ animation-play-state:paused !important; }
+@media (prefers-reduced-motion: reduce){ .reviews-track.is-auto{ animation:none; } }
+
+/* ===== keep every decorative loop on the GPU compositor =====
+   Animations that aren't promoted to their own layer fall back to the main thread and re-run style
+   and layout 60 times a second even when the page is idle (measured: 60 layouts/s -> see below). */
+.th-mascot, .faq-mascot, .faq-mascot-shadow, .tree-group, .plant-leaves, .how-mascot-figure,
+.how-mascot-shadow, .symbol-field span, .th-card-shell{ will-change: transform; }
+
+/* highlighter sweeps: scaleX on a pseudo-element (compositor) instead of animating background-size (main thread) */
+.th-hl, .hw-hl{ position:relative; isolation:isolate; background:none !important; animation:none !important; }
+.th-hl::before, .hw-hl::before{
+  content:""; position:absolute; left:0; right:0; bottom:.06em; height:.36em; z-index:-1;
+  background: rgba(255,154,61,.5); transform-origin:left center; transform:scaleX(0); will-change:transform;
+  animation: hl-scale 6s ease-in-out .6s infinite;
+}
+.hw-hl::before{ background:rgba(255,154,61,.35); height:.3em; }
+.th-hl::before{ animation-duration:5.2s; animation-delay:1.4s; }
+@keyframes hl-scale{ 0%{ transform:scaleX(0); } 25%,80%{ transform:scaleX(1); } 100%{ transform:scaleX(1); } }
+html.is-scrolling .th-hl::before, html.is-scrolling .hw-hl::before{ animation-play-state:paused !important; }
+@media (prefers-reduced-motion: reduce){ .th-hl::before, .hw-hl::before{ animation:none; transform:scaleX(1); } }
+
+/* ===== phones: animate an inner wrapper with literal keyframes =====
+   var() inside keyframes, and zoom on the animated element, both knock an animation off the GPU
+   compositor and make the browser re-run style every frame. The shell keeps its static tilt and
+   zoom; only .th-float (no zoom, no var()) is animated. */
+.th-card-shell{ animation:none !important; will-change:auto; transform: translateY(var(--stagger,0px)) rotate(var(--rot,0)); }
+.th-float{ will-change:transform; animation: th-in .5s cubic-bezier(.2,.8,.25,1) 0s both, th-bob 6.4s ease-in-out .5s infinite; }
+.th-flank--right .th-float{ animation-delay:.1s, .6s; }
+@keyframes th-in{ from{ opacity:0; transform:translateY(56px); } to{ opacity:1; transform:translateY(0); } }
+@keyframes th-bob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-9px); } }
+html.is-scrolling .th-float{ animation-play-state:paused !important; }
+@media (prefers-reduced-motion: reduce){ .th-float{ animation:none; } }

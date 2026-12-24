@@ -133,7 +133,8 @@ export default function Hero() {
           <div className="th-card-shell" style={{ '--rot': '-5deg', '--stagger': '102px' }}>
             {/* same coded pixel phone as the right-hand one, so the pair matches; the map screen is the
                 mockup's screen flattened out of the tilted photo */}
-            <div className="th-phone th-phone--map" data-tilt>
+            <div className="th-float">
+              <div className="th-phone th-phone--map" data-tilt>
               <div className="th-phone-notch" />
               <div className="th-phone-camera" />
               <div className="th-phone-screen">
@@ -143,6 +144,7 @@ export default function Hero() {
                 </div>
                 <img className="th-map-screen" src="/assets/hero-map-screen.webp" alt="" width="900" height="1741" decoding="async" />
               </div>
+            </div>
             </div>
           </div>
         </div>
@@ -169,7 +171,8 @@ export default function Hero() {
 
         <div className="th-flank th-flank--right">
           <div className="th-card-shell" style={{ '--rot': '8deg', '--stagger': '102px' }}>
-            <div className="th-phone" data-tilt>
+            <div className="th-float">
+              <div className="th-phone" data-tilt>
               <div className="th-mascot" aria-hidden="true">
                 <img src="/assets/mascot-logo.png" alt="" />
               </div>
@@ -261,6 +264,7 @@ export default function Hero() {
                   </div>
                 </div>
               </div>
+            </div>
             </div>
           </div>
         </div>

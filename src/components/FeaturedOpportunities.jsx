@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { prefersReducedMotion } from '../lib/motion'
-import { isScrolling } from '../lib/scrollState'
+import { prefersReducedMotion, usePauseAnimationsOffscreen } from '../lib/motion'
 import { CANADA_OPPORTUNITIES } from '../data/canadaOpportunities'
 import { OrgLogo, iconForOrg } from './OrgLogo'
 import { deadlineCellLabel } from '../lib/deadlineStatus'
@@ -63,101 +62,114 @@ function FeaturedCard({ o }) {
 
 const SPEED_PX_PER_SEC = 32
 const CARD_STEP = 342 // card width (320) + gap (22), used by the arrow buttons
+const IDLE_MS = 3500 // manual control hands back to auto-drift after this long untouched
 
 export default function FeaturedOpportunities() {
-  // three copies back to back: the scroller always starts on the middle copy and silently jumps
-  // by one copy's width at either end, so it scrolls forever in both directions
+  // three identical copies back to back, so both the auto-drift and manual scrolling can wrap forever
   const looped = [...FEATURED, ...FEATURED, ...FEATURED]
 
   const scrollerRef = useRef(null)
+  const trackRef = useRef(null)
   const sectionRef = useRef(null)
-  const setWidthRef = useRef(0) // px width of ONE copy of the cards
-  const posRef = useRef(0) // our own fractional scroll position (scrollLeft rounds to whole px)
-  const lastSetRef = useRef(0)
-  const holdUntilRef = useRef(0) // auto-drift stays off until this timestamp after the visitor touches it
-  const hoverRef = useRef(false)
-  const offscreenRef = useRef(false)
-
-  useEffect(() => {
-    const el = sectionRef.current
-    if (!el) return
-    const observer = new IntersectionObserver(
-      ([entry]) => { offscreenRef.current = !entry.isIntersecting },
-      { rootMargin: '100px 0px' }
-    )
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
+  const ctl = useRef({ w: 0, manual: false, idleTimer: null })
+  usePauseAnimationsOffscreen(sectionRef)
 
   useEffect(() => {
     const sc = scrollerRef.current
-    if (!sc) return
+    const track = trackRef.current
+    if (!sc || !track) return
+    const c = ctl.current
+    const reduce = prefersReducedMotion()
+
+    // Auto mode = a pure CSS transform animation on the track: runs on the compositor, no script
+    // per frame, pauses on hover / while the page scrolls / when off-screen (see index.css).
+    // Manual mode (wheel, arrows, touch) = native scrolling of the wrapper, and hands back to auto
+    // after IDLE_MS, resuming from exactly where the student left it.
     function measure() {
-      const w = sc.scrollWidth / 3
-      setWidthRef.current = w
-      if (w && (sc.scrollLeft < w * 0.5 || sc.scrollLeft > w * 2.5)) {
-        sc.scrollLeft = w
-        posRef.current = w
-        lastSetRef.current = w
-      }
+      c.w = track.scrollWidth / 3
+      if (!c.w) return
+      track.style.setProperty('--rt-w', `${c.w}px`)
+      track.style.setProperty('--rt-dur', `${c.w / SPEED_PX_PER_SEC}s`)
+      if (!c.manual) sc.scrollLeft = c.w
     }
-    measure()
-    window.addEventListener('resize', measure)
+
+    function currentOffset() {
+      // how far the first visible card is from the start of the strip, in either mode
+      const tx = new DOMMatrixReadOnly(getComputedStyle(track).transform).m41 || 0
+      return sc.scrollLeft - tx
+    }
+
+    function toManual() {
+      if (c.manual || !c.w) {
+        clearTimeout(c.idleTimer)
+        c.idleTimer = setTimeout(toAuto, IDLE_MS)
+        return
+      }
+      const pos = currentOffset()
+      c.manual = true
+      track.classList.remove('is-auto')
+      track.style.transform = 'none'
+      sc.scrollLeft = pos
+      clearTimeout(c.idleTimer)
+      c.idleTimer = setTimeout(toAuto, IDLE_MS)
+    }
+
+    function toAuto() {
+      if (reduce || !c.w) return
+      const pos = (((sc.scrollLeft - c.w) % c.w) + c.w) % c.w
+      c.manual = false
+      track.style.transform = ''
+      track.style.animationDelay = `${-(pos / c.w) * (c.w / SPEED_PX_PER_SEC)}s`
+      track.classList.remove('is-auto')
+      void track.offsetWidth // restart the animation from the new offset
+      track.classList.add('is-auto')
+      sc.scrollLeft = c.w
+    }
 
     function wrap() {
-      const w = setWidthRef.current
-      if (!w) return
-      if (sc.scrollLeft >= w * 2) { sc.scrollLeft -= w; posRef.current = sc.scrollLeft }
-      else if (sc.scrollLeft <= 0) { sc.scrollLeft += w; posRef.current = sc.scrollLeft }
-      lastSetRef.current = sc.scrollLeft
+      if (!c.manual || !c.w) return
+      if (sc.scrollLeft >= c.w * 2) sc.scrollLeft -= c.w
+      else if (sc.scrollLeft <= 0) sc.scrollLeft += c.w
     }
     function onScroll() {
-      // a jump bigger than what our own drift wrote means the visitor scrolled (wheel, trackpad,
-      // drag, arrows): adopt that position and hold the drift off for a moment
-      if (Math.abs(sc.scrollLeft - lastSetRef.current) > 2) {
-        posRef.current = sc.scrollLeft
-        holdUntilRef.current = performance.now() + 2600
-      }
-      wrap()
+      if (c.manual) wrap()
     }
     function onWheel(e) {
-      // vertical wheel over the strip scrolls it sideways; real horizontal gestures are left native
-      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return
+      // vertical wheel over the strip scrolls it sideways; real horizontal gestures stay native
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) {
+        toManual()
+        return
+      }
       e.preventDefault()
+      toManual()
       sc.scrollLeft += e.deltaY
-      holdUntilRef.current = performance.now() + 2600
     }
+    function onTouch() {
+      toManual()
+    }
+
+    measure()
+    if (!reduce) track.classList.add('is-auto')
+    window.addEventListener('resize', measure)
     sc.addEventListener('scroll', onScroll, { passive: true })
     sc.addEventListener('wheel', onWheel, { passive: false })
-
-    let raf
-    let last = null
-    const reduce = prefersReducedMotion()
-    function tick(ts) {
-      if (last == null) last = ts
-      const dt = Math.min((ts - last) / 1000, 0.1)
-      last = ts
-      if (!reduce && !hoverRef.current && !offscreenRef.current && !isScrolling() && ts > holdUntilRef.current && setWidthRef.current) {
-        posRef.current += SPEED_PX_PER_SEC * dt
-        sc.scrollLeft = posRef.current
-        lastSetRef.current = sc.scrollLeft
-        wrap()
-      }
-      raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
+    sc.addEventListener('touchstart', onTouch, { passive: true })
+    sc.addEventListener('pointerdown', onTouch, { passive: true })
+    c.toManual = toManual
     return () => {
-      cancelAnimationFrame(raf)
+      clearTimeout(c.idleTimer)
       window.removeEventListener('resize', measure)
       sc.removeEventListener('scroll', onScroll)
       sc.removeEventListener('wheel', onWheel)
+      sc.removeEventListener('touchstart', onTouch)
+      sc.removeEventListener('pointerdown', onTouch)
     }
   }, [])
 
   function step(dir) {
     const sc = scrollerRef.current
     if (!sc) return
-    holdUntilRef.current = performance.now() + 2600
+    ctl.current.toManual?.()
     sc.scrollBy({ left: dir * CARD_STEP, behavior: 'smooth' })
   }
 
@@ -175,10 +187,8 @@ export default function FeaturedOpportunities() {
         <div
           className="reviews-track-wrap"
           ref={scrollerRef}
-          onMouseEnter={() => { hoverRef.current = true }}
-          onMouseLeave={() => { hoverRef.current = false }}
         >
-          <div className="reviews-track">
+          <div className="reviews-track" ref={trackRef}>
             {looped.map((o, i) => (
               <FeaturedCard key={`${o.id}-${i}`} o={o} />
             ))}
