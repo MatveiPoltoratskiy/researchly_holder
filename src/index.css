@@ -5185,3 +5185,22 @@ html.is-scrolling .th-float{ animation-play-state:paused !important; }
 .hw-step-title{ font-weight:700; font-size:clamp(18px,1.5vw,22px); letter-spacing:-.015em; line-height:1.3; }
 .hw-step-desc{ font-weight:400; font-size:clamp(13.5px,1vw,15px); line-height:1.7; letter-spacing:0; }
 .hw-sub{ font-size:clamp(14px,1.1vw,16px); line-height:1.6; }
+
+/* How it works v5: bigger overall. Wider section, bigger steps, tabs get more of the row */
+.hw{ max-width:1720px; padding-left:clamp(24px,3.5vw,64px); padding-right:clamp(24px,3.5vw,64px); }
+.hw-grid{ grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:clamp(36px,5vw,88px); }
+.hw-tab{ padding:30px 12px 30px 38px; gap:26px; }
+.hw-bar{ top:16px; bottom:16px; width:5px; }
+.hw-ico{ width:68px; height:68px; border-radius:20px; }
+.hw-ico svg{ width:30px; height:30px; }
+.hw-step-title{ font-size:clamp(22px,2.1vw,32px); line-height:1.25; }
+.hw-step-desc{ font-size:clamp(15px,1.3vw,19px); line-height:1.7; }
+.hw-tab:not(.is-on) .hw-step-desc{ -webkit-line-clamp:2; }
+.hw-sub{ font-size:clamp(16px,1.35vw,20px); max-width:760px; }
+.hw-title{ font-size:clamp(44px,5.6vw,84px); }
+.hw-cta p{ font-size:clamp(30px,2.8vw,44px); }
+.hw-frame{ border-radius:40px; border-width:5px; }
+/* no grey focus box when a tab is clicked with a mouse; keyboard users still get a clear ring in the brand orange */
+.hw-tab:focus{ outline:none; }
+.hw-tab:focus-visible{ outline:3px solid #E8702A; outline-offset:4px; border-radius:18px; }
+@media (max-width:900px){ .hw-ico{ width:54px; height:54px; } .hw-tab{ padding:22px 8px 22px 28px; gap:18px; } }
