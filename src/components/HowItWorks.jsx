@@ -1,4 +1,5 @@
 import InterviewCta from './InterviewCta'
+import { OrgLogo } from './OrgLogo'
 
 // Four decluttered steps, each with one tiny live mock-up of the real screen (HTML: crisp and light).
 function InterestsArt() {
@@ -39,12 +40,23 @@ function LevelArt() {
   )
 }
 
+// real programs from the opportunity data (name, host, official site for the logo)
+const REAL = [
+  { name: 'Amgen Scholars Program', org: 'Stanford University', url: 'https://stanford.edu' },
+  { name: 'EVOLUTIONS Internship', org: 'Yale Peabody Museum', url: 'https://yale.edu' },
+  { name: 'High School Summer Internship', org: 'Harvard Medical School', url: 'https://hms.harvard.edu' },
+]
+
 function ResultsArt() {
   return (
     <div className="hwc-art hwc-stack" aria-hidden="true">
-      <div className="hwc-mini is-top"><i className="hwc-mini-ico" /><span><b /><b className="s" /></span><em className="hwc-star" /></div>
-      <div className="hwc-mini"><i className="hwc-mini-ico" /><span><b /><b className="s" /></span></div>
-      <div className="hwc-mini"><i className="hwc-mini-ico" /><span><b /><b className="s" /></span></div>
+      {REAL.map((r, i) => (
+        <div className={`hwc-mini ${i === 0 ? 'is-top' : ''}`} key={r.org}>
+          <span className="hwc-mini-logo"><OrgLogo org={r.org} url={r.url} iconId="icon-grad-cap" /></span>
+          <span className="hwc-mini-text"><b>{r.name}</b><small>{r.org}</small></span>
+          {i === 0 && <em className="hwc-star" />}
+        </div>
+      ))}
     </div>
   )
 }
