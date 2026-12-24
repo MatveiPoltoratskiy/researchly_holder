@@ -4703,3 +4703,9 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
 .th-sub{ max-width:520px; }
 .th-hero h1{ font-size: clamp(34px, 3.55vw, 54px); text-wrap:nowrap; }
 @media (max-width:900px){ .th-hero h1{ font-size: clamp(30px, 8vw, 44px); text-wrap:balance; } }
+
+/* a little pixel on the readable headline: a stepped, hard-edged shadow built from 3px blocks */
+.th-hero h1{
+  text-shadow: 3px 3px 0 rgba(255,154,61,.55), 6px 6px 0 rgba(255,154,61,.28);
+}
+.th-word-viewport em{ text-shadow:none; }
