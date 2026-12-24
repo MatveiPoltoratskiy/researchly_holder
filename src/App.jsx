@@ -94,9 +94,7 @@ function Page() {
           <FeaturedOpportunities />
         </Suspense>
         <HowItWorks />
-        <div className="landing-compact">
-          <Faq />
-        </div>
+        <Faq />
       </>
     )
 

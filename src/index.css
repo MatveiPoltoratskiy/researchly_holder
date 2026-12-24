@@ -4993,3 +4993,39 @@ html:has(.opp-explorer) body, .opp-explorer{ background:#FCFAF2; }
   .hwc-wrap:nth-child(2) .hwc-arrow{ transform:translateY(-22px) rotate(-16deg); }
   .hwc-wrap:nth-child(3) .hwc-arrow{ transform:translateY(22px) rotate(16deg); }
 }
+
+/* ===== FAQ v2: two columns, numbered rows with +/- (Nicepay / finance-SaaS style, in our orange + pixel type) ===== */
+.fq{ max-width:1320px; padding:clamp(20px,4vh,48px) 24px clamp(48px,8vh,96px); }
+.fq-card{ display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr); gap:clamp(28px,5vw,80px); background:#FFFBF1; border:2px solid rgba(30,34,56,.07); border-radius:34px; padding:clamp(28px,4vw,56px); }
+.fq-left{ display:flex; flex-direction:column; align-items:flex-start; gap:16px; }
+.fq-pill{ padding:6px 14px; font-family:"Pixelify Sans", system-ui, sans-serif; font-weight:600; font-size:15px; color:#7A3A10; background:#FFE4C7; clip-path:polygon(0px 8px, 0px 4px, 4px 4px, 4px 0px, 8px 0px, calc(100% - 8px) 0px, calc(100% - 4px) 0px, calc(100% - 4px) 4px, 100% 4px, 100% 8px, 100% calc(100% - 8px), 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, calc(100% - 8px) 100%, 8px 100%, 4px 100%, 4px calc(100% - 4px), 0px calc(100% - 4px), 0px calc(100% - 8px)); }
+.fq-title{ margin:0; font-family:"Pixelify Sans", system-ui, sans-serif; font-weight:700; font-size:clamp(32px,3.9vw,58px); line-height:1.08; color:#1E2238; font-variant-ligatures:none; }
+.fq-title span{ color:#E8702A; display:block; }
+.fq-ask{ margin-top:auto; padding-top:clamp(40px,10vh,120px); }
+.fq-ask h3{ margin:0 0 6px; font-family:"Pixelify Sans", system-ui, sans-serif; font-weight:600; font-size:22px; color:#1E2238; }
+.fq-ask p{ margin:0 0 14px; max-width:300px; font:500 14px/1.6 "Chivo Mono", ui-monospace, monospace; color:rgba(30,34,56,.66); }
+.fq-btn{ display:inline-block; padding:13px 26px; background:#F4A24E; color:#3A2410; text-decoration:none; font-family:"Pixelify Sans", system-ui, sans-serif; font-weight:700; font-size:18px; clip-path:polygon(0px 12px, 0px 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0px, 12px 0px, calc(100% - 12px) 0px, calc(100% - 8px) 0px, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% 12px, 100% calc(100% - 12px), 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, calc(100% - 12px) 100%, 12px 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0px calc(100% - 8px), 0px calc(100% - 12px)); box-shadow:inset 0 4px 0 rgba(255,255,255,.35), inset 0 -5px 0 rgba(120,60,10,.2); }
+.fq-btn:hover{ background:#F7AE62; }
+.fq-list{ display:flex; flex-direction:column; gap:10px; }
+.fq-row{ background:#fff; border:2px solid rgba(30,34,56,.08); border-radius:16px; transition:border-color .15s ease, background .15s ease; }
+.fq-row:hover{ border-color:rgba(232,112,42,.5); }
+.fq-row.is-open{ border-color:#E8702A; background:#FFF6EA; }
+.fq-head{ width:100%; display:flex; align-items:center; gap:18px; padding:18px 20px; background:none; border:0; text-align:left; cursor:pointer; color:#1E2238; }
+.fq-head:focus{ outline:none; } .fq-head:focus-visible{ outline:3px solid #E8702A; outline-offset:2px; border-radius:14px; }
+.fq-num{ font:600 14px "Chivo Mono", ui-monospace, monospace; color:rgba(30,34,56,.45); flex:none; }
+.fq-row.is-open .fq-num{ color:#E8702A; }
+.fq-q{ flex:1; font-family:var(--font-title), "Plus Jakarta Sans", system-ui, sans-serif; font-weight:700; font-size:clamp(16px,1.35vw,19px); letter-spacing:-.01em; line-height:1.3; }
+.fq-sign{ position:relative; width:22px; height:22px; flex:none; }
+.fq-sign::before, .fq-sign::after{ content:""; position:absolute; left:50%; top:50%; width:14px; height:3px; margin:-1.5px 0 0 -7px; background:#1E2238; transition:transform .2s ease, background .2s ease; }
+.fq-sign::after{ transform:rotate(90deg); }
+.fq-row.is-open .fq-sign::before, .fq-row.is-open .fq-sign::after{ background:#E8702A; }
+.fq-row.is-open .fq-sign::after{ transform:rotate(0deg); }
+.fq-body{ display:grid; grid-template-rows:0fr; transition:grid-template-rows .25s ease; }
+.fq-row.is-open .fq-body{ grid-template-rows:1fr; }
+.fq-body > p{ overflow:hidden; margin:0; padding:0 56px 0 58px; font:400 15px/1.7 "Inter", system-ui, sans-serif; color:#3A3D58; }
+.fq-row.is-open .fq-body > p{ padding-bottom:20px; }
+@media (max-width:900px){ .fq-card{ grid-template-columns:minmax(0,1fr); } .fq-ask{ padding-top:8px; } .fq-body > p{ padding:0 20px; } }
+@media (prefers-reduced-motion: reduce){ .fq-body, .fq-sign::before, .fq-sign::after{ transition:none; } }
+.fq-title{ font-size:clamp(28px,3.2vw,50px); }
+.fq-title{ white-space:normal; }
+.fq-title span{ display:inline; }
