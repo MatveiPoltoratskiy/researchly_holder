@@ -20,7 +20,6 @@ const OpportunityExplorer = lazy(() => import('./components/OpportunityExplorer'
 // browser fetches this chunk in parallel with the rest instead of it blocking first paint.
 const FeaturedOpportunities = lazy(() => import('./components/FeaturedOpportunities'))
 const Interview = lazy(() => import('./components/Interview'))
-const InterviewVoice = lazy(() => import('./components/InterviewVoice'))
 const MyOpportunities = lazy(() => import('./components/MyOpportunities'))
 const ProfessorFinder = lazy(() => import('./components/ProfessorFinder'))
 const ProfessorDirectory = lazy(() => import('./components/ProfessorDirectory'))
@@ -33,12 +32,12 @@ function Page() {
   // manages its own fixed, exactly-one-viewport layout (no page-level scroll at all) —
   // the site chrome above/below would either get clipped by that or force scroll back in,
   // so it's left out entirely rather than fought with via CSS.
-  if (path === '/interview' || path === '/interview-voice') {
+  if (path === '/interview') {
     return (
       <>
         <IconSprite />
         <Suspense fallback={null}>
-          {path === '/interview' ? <Interview /> : <InterviewVoice />}
+          <Interview />
         </Suspense>
       </>
     )

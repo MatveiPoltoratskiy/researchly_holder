@@ -17,12 +17,6 @@ import SymbolField from './SymbolField'
 const TOTAL_STEPS = 3
 const STEP_LABELS = ['Interests', 'Academic level', 'Location (optional)']
 
-export const OPP_TYPES = [
-  { id: 'research-internship', glyph: 'magnifier', label: 'Research internship', desc: 'Hands-on work in a real lab or research group' },
-  { id: 'summer-program', glyph: 'calendar', label: 'Summer program', desc: 'A structured multi-week program, often with a cohort' },
-  { id: 'year-round-program', glyph: 'refresh', label: 'Year-round program', desc: 'An ongoing commitment during the school year' },
-]
-
 // glyph + color give each group its own identity at a glance (a school building for
 // high school, a grad cap for undergrad) instead of the two groups reading as one
 // undifferentiated list of eight numbered rows — teal for HS keeps it distinct from the
@@ -51,19 +45,6 @@ export const LEVEL_GROUPS = [
       { id: 'ugrad-4', num: '4', label: '4th year' },
     ],
   },
-]
-
-export const EXPERIENCE_LEVELS = [
-  { id: 'exploring', num: '1', label: 'Exploring', desc: "New to this, still figuring out what excites me" },
-  { id: 'some-experience', num: '2', label: 'Some experience', desc: 'A class project, a club, or dabbling on my own' },
-  { id: 'regular-practice', num: '3', label: 'Regular practice', desc: "Stuck with it: coursework, competitions, self-study" },
-  { id: 'experienced', num: '4', label: 'Experienced', desc: 'Prior research, publications, or advanced coursework' },
-]
-
-export const PAID_PREFS = [
-  { id: 'paid-only', glyph: 'dollarCoin', label: 'Paid only', desc: 'I need this to come with a stipend or salary' },
-  { id: 'free-to-attend', glyph: 'priceTag', label: 'Free to attend', desc: 'It just needs to cost nothing to join' },
-  { id: 'doesnt-matter', glyph: 'either', label: "Doesn't matter", desc: 'Show me everything' },
 ]
 
 
@@ -115,7 +96,21 @@ function NumberRow({ num, label, desc, color, selected, onClick }) {
 }
 
 
-// one tappable interest tile; the number badge shows pick order (1 = primary interest)
+// one tappable interest tile; the number badge shows pick order (1 = primary interest).
+// The icon is a pixel-art PNG at /assets/fields/<field-id>.png; until that file exists (or if it
+// fails to load) the tile falls back to the original vector glyph.
+function FieldIcon({ id, meta }) {
+  const [failed, setFailed] = useState(false)
+  if (failed) {
+    return (
+      <span className="interview-field-icon">
+        <Glyph name={meta.glyph} size={34} />
+      </span>
+    )
+  }
+  return <img className="interview-field-pix" src={`/assets/fields/${id}.png`} alt="" width="72" height="72" onError={() => setFailed(true)} />
+}
+
 function InterestTile({ f, order, disabled, onClick }) {
   const meta = FIELD_META[f.id] || { glyph: 'magnifier', color: 'var(--cover)' }
   return (
@@ -128,11 +123,8 @@ function InterestTile({ f, order, disabled, onClick }) {
       onClick={onClick}
     >
       {order > 0 && <span className="interview-field-order" aria-label={order === 1 ? 'Primary interest' : `Interest ${order}`}>{order}</span>}
-      <span className="interview-field-icon">
-        <Glyph name={meta.glyph} size={28} />
-      </span>
+      <FieldIcon id={f.id} meta={meta} />
       <span className="interview-field-label">{f.label}</span>
-      <span className="interview-field-blurb">{f.blurb}</span>
     </button>
   )
 }
