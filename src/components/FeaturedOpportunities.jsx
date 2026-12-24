@@ -164,7 +164,7 @@ export default function FeaturedOpportunities() {
   return (
     <section className="reviews-section" ref={sectionRef}>
       <div className="reviews-head">
-        <p className="reviews-kicker">Peek at what&rsquo;s waiting for you</p>
+        <p className="reviews-kicker"><i aria-hidden="true" className="rk-pix" /><span>Peek at what&rsquo;s waiting for you</span><i aria-hidden="true" className="rk-pix" /></p>
       </div>
 
       <div className="reviews-row">
