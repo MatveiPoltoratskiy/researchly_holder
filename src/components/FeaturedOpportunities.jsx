@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { prefersReducedMotion } from '../lib/motion'
 import { CANADA_OPPORTUNITIES } from '../data/canadaOpportunities'
 import { OrgLogo, iconForOrg } from './OrgLogo'
@@ -56,127 +56,115 @@ function FeaturedCard({ o }) {
           <span className="feature-card-meta-text">{deadlineCellLabel(o)}</span>
         </span>
       </div>
+      <span className="feature-card-go">See if it fits you <span aria-hidden="true">&rarr;</span></span>
     </InterviewCta>
   )
 }
 
-const SPEED_PX_PER_SEC = 36
+const SPEED_PX_PER_SEC = 32
+const CARD_STEP = 342 // card width (320) + gap (22), used by the arrow buttons
 
 export default function FeaturedOpportunities() {
-  // rendered twice back-to-back so a -50% translateX loop is seamless
-  const looped = [...FEATURED, ...FEATURED]
+  // three copies back to back: the scroller always starts on the middle copy and silently jumps
+  // by one copy's width at either end, so it scrolls forever in both directions
+  const looped = [...FEATURED, ...FEATURED, ...FEATURED]
 
-  const trackRef = useRef(null)
-  const posRef = useRef(0) // current translateX, always <= 0
-  const setWidthRef = useRef(0) // px width of one full (non-doubled) set of cards
-  const rafRef = useRef(null)
-  const lastTsRef = useRef(null)
-  // a card's hover "pop" (see .feature-card:hover) reads badly if the row keeps sliding
-  // out from under the cursor mid-hover — this is a ref (not state) purely so hovering
-  // doesn't trigger re-renders or fight with the Pause/Resume button's own `paused` state
-  const hoverRef = useRef(false)
-  const [paused, setPaused] = useState(prefersReducedMotion())
-  // separate from `paused` (the user's Pause button): true while the strip is scrolled out
-  // of view, so the per-frame JS loop below stops burning main-thread time on a row nobody
-  // can see — the single biggest source of scroll jank on the landing page
-  const [offscreen, setOffscreen] = useState(false)
+  const scrollerRef = useRef(null)
   const sectionRef = useRef(null)
+  const setWidthRef = useRef(0) // px width of ONE copy of the cards
+  const posRef = useRef(0) // our own fractional scroll position (scrollLeft rounds to whole px)
+  const lastSetRef = useRef(0)
+  const holdUntilRef = useRef(0) // auto-drift stays off until this timestamp after the visitor touches it
+  const hoverRef = useRef(false)
+  const offscreenRef = useRef(false)
 
   useEffect(() => {
     const el = sectionRef.current
     if (!el) return
     const observer = new IntersectionObserver(
-      ([entry]) => setOffscreen(!entry.isIntersecting),
+      ([entry]) => { offscreenRef.current = !entry.isIntersecting },
       { rootMargin: '100px 0px' }
     )
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
 
-  function applyTransform(withTransition) {
-    const track = trackRef.current
-    if (!track) return
-    track.style.transition = withTransition ? 'transform .45s cubic-bezier(.4,0,.2,1)' : 'none'
-    track.style.transform = `translateX(${posRef.current}px)`
-  }
-
   useEffect(() => {
+    const sc = scrollerRef.current
+    if (!sc) return
     function measure() {
-      const track = trackRef.current
-      if (!track) return
-      setWidthRef.current = track.scrollWidth / 2
+      const w = sc.scrollWidth / 3
+      setWidthRef.current = w
+      if (w && (sc.scrollLeft < w * 0.5 || sc.scrollLeft > w * 2.5)) {
+        sc.scrollLeft = w
+        posRef.current = w
+        lastSetRef.current = w
+      }
     }
     measure()
     window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
+
+    function wrap() {
+      const w = setWidthRef.current
+      if (!w) return
+      if (sc.scrollLeft >= w * 2) { sc.scrollLeft -= w; posRef.current = sc.scrollLeft }
+      else if (sc.scrollLeft <= 0) { sc.scrollLeft += w; posRef.current = sc.scrollLeft }
+      lastSetRef.current = sc.scrollLeft
+    }
+    function onScroll() {
+      // a jump bigger than what our own drift wrote means the visitor scrolled (wheel, trackpad,
+      // drag, arrows): adopt that position and hold the drift off for a moment
+      if (Math.abs(sc.scrollLeft - lastSetRef.current) > 2) {
+        posRef.current = sc.scrollLeft
+        holdUntilRef.current = performance.now() + 2600
+      }
+      wrap()
+    }
+    function onWheel(e) {
+      // vertical wheel over the strip scrolls it sideways; real horizontal gestures are left native
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return
+      e.preventDefault()
+      sc.scrollLeft += e.deltaY
+      holdUntilRef.current = performance.now() + 2600
+    }
+    sc.addEventListener('scroll', onScroll, { passive: true })
+    sc.addEventListener('wheel', onWheel, { passive: false })
+
+    let raf
+    let last = null
+    const reduce = prefersReducedMotion()
+    function tick(ts) {
+      if (last == null) last = ts
+      const dt = Math.min((ts - last) / 1000, 0.1)
+      last = ts
+      if (!reduce && !hoverRef.current && !offscreenRef.current && ts > holdUntilRef.current && setWidthRef.current) {
+        posRef.current += SPEED_PX_PER_SEC * dt
+        sc.scrollLeft = posRef.current
+        lastSetRef.current = sc.scrollLeft
+        wrap()
+      }
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('resize', measure)
+      sc.removeEventListener('scroll', onScroll)
+      sc.removeEventListener('wheel', onWheel)
+    }
   }, [])
 
-  useEffect(() => {
-    if (paused || offscreen) {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current)
-      lastTsRef.current = null
-      return
-    }
-
-    function tick(ts) {
-      if (lastTsRef.current == null) lastTsRef.current = ts
-      const dt = (ts - lastTsRef.current) / 1000
-      lastTsRef.current = ts
-
-      if (!hoverRef.current) {
-        posRef.current -= SPEED_PX_PER_SEC * dt
-        const setWidth = setWidthRef.current
-        if (setWidth && posRef.current <= -setWidth) posRef.current += setWidth
-        applyTransform(false)
-      }
-      rafRef.current = requestAnimationFrame(tick)
-    }
-
-    rafRef.current = requestAnimationFrame(tick)
-    return () => {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current)
-      lastTsRef.current = null
-    }
-  }, [paused, offscreen])
-
   function step(dir) {
-    setPaused(true)
-    const track = trackRef.current
-    const first = track?.querySelector('.feature-card')
-    const cardStep = first ? first.getBoundingClientRect().width + 22 : 300
-    const setWidth = setWidthRef.current
-    posRef.current -= dir * cardStep
-    if (setWidth) {
-      if (posRef.current <= -setWidth) posRef.current += setWidth
-      if (posRef.current > 0) posRef.current -= setWidth
-    }
-    applyTransform(true)
-  }
-
-  function handleReplay() {
-    posRef.current = 0
-    applyTransform(true)
-    setPaused(false)
+    const sc = scrollerRef.current
+    if (!sc) return
+    holdUntilRef.current = performance.now() + 2600
+    sc.scrollBy({ left: dir * CARD_STEP, behavior: 'smooth' })
   }
 
   return (
     <section className="reviews-section" ref={sectionRef}>
       <div className="reviews-head">
-        <p className="reviews-kicker">Already on Researchly&hellip;</p>
-        <div className="reviews-controls">
-          <button type="button" className="reviews-control" onClick={() => setPaused((p) => !p)}>
-            {paused ? (
-              <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8V4Z" fill="currentColor" /></svg>
-            ) : (
-              <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16" fill="currentColor" /><rect x="14" y="4" width="4" height="16" fill="currentColor" /></svg>
-            )}
-            {paused ? 'Resume' : 'Pause'}
-          </button>
-          <button type="button" className="reviews-control" onClick={handleReplay}>
-            <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-replay" /></svg>
-            Replay
-          </button>
-        </div>
+        <p className="reviews-kicker">Peek at what&rsquo;s waiting for you</p>
       </div>
 
       <div className="reviews-row">
@@ -186,10 +174,11 @@ export default function FeaturedOpportunities() {
 
         <div
           className="reviews-track-wrap"
+          ref={scrollerRef}
           onMouseEnter={() => { hoverRef.current = true }}
           onMouseLeave={() => { hoverRef.current = false }}
         >
-          <div className="reviews-track" ref={trackRef}>
+          <div className="reviews-track">
             {looped.map((o, i) => (
               <FeaturedCard key={`${o.id}-${i}`} o={o} />
             ))}
