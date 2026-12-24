@@ -4953,3 +4953,50 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
   .hw-visual{ order:-1; }
 }
 @media (prefers-reduced-motion: reduce){ .hw-frame{ animation:none; } }
+
+/* How it works v3: uses the full width, bigger screenshots, roomier steps, same type as the hero */
+.hw{ max-width:1560px; padding: clamp(80px,11vh,140px) clamp(24px,4vw,72px) clamp(80px,11vh,140px); }
+.hw-head{ margin-bottom: clamp(48px,7vh,84px); }
+.hw-title{ font-size:clamp(44px,5.4vw,78px); font-weight:800; letter-spacing:-.035em; }
+.hw-sub{ font-size:clamp(17px,1.4vw,21px); max-width:620px; color:#3A3D58; }
+.hw-grid{ grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:clamp(40px,6vw,104px); }
+.hw-frame{ aspect-ratio:4 / 3; border-radius:34px; border:3px solid rgba(255,154,61,.55); background:#FFF3E0; }
+.hw-img{ object-position:top; }
+.hw-tab{ padding:26px 10px 26px 30px; gap:20px; }
+.hw-bar{ top:14px; bottom:14px; width:4px; }
+.hw-ico{ width:54px; height:54px; border-radius:16px; }
+.hw-step-title{ font-size:clamp(21px,1.7vw,26px); }
+.hw-step-desc{ font-size:clamp(15.5px,1.15vw,17.5px); line-height:1.6; color:#3A3D58; }
+.hw-tab:not(.is-on){ opacity:.55; }
+.hw-cta{ margin-top:clamp(64px,9vh,110px); }
+.hw-cta p{ font-size:clamp(24px,2.2vw,32px); }
+/* the old FAQ pull-up existed to tuck it under the castle landscape, which is gone */
+.faq-section{ margin-top:0; padding-top:0; }
+@media (max-width:900px){ .hw-grid{ grid-template-columns:minmax(0,1fr); } }
+
+/* ===== scroll performance pass ===== */
+/* 1) fixed navbar: a live backdrop blur over the whole page is re-computed on every scroll frame */
+.site-nav-bar{ -webkit-backdrop-filter:none; backdrop-filter:none; background: rgba(253,251,245,.97); }
+
+/* 2) hero phones: a drop-shadow FILTER on an element that is animating (float) re-rasterises each
+      frame. Use a static blurred ellipse under the phone instead. */
+.th-flank--right .th-card-shell, .th-flank--left .th-card-shell{ filter:none; }
+.th-phone{ position:relative; }
+.th-phone::after{
+  content:""; position:absolute; left:6%; right:6%; bottom:-26px; height:44px; z-index:-1; pointer-events:none;
+  background: radial-gradient(ellipse at center, rgba(30,37,64,.30) 0%, rgba(30,37,64,0) 70%);
+}
+.th-card-shell{ will-change:transform; contain:layout; }
+
+/* 3) opportunities strip: a mask-image on a scrolling element repaints while it scrolls; use two cheap
+      edge gradients on top of it instead */
+.reviews-track-wrap{ -webkit-mask-image:none; mask-image:none; contain:content; }
+.reviews-row::before, .reviews-row::after{
+  content:""; position:absolute; top:0; bottom:0; width:clamp(40px,8vw,140px); z-index:1; pointer-events:none;
+}
+.reviews-row::before{ left:0; background: linear-gradient(90deg, var(--cream-deep), rgba(244,233,208,0)); }
+.reviews-row::after{ right:0; background: linear-gradient(270deg, var(--cream-deep), rgba(244,233,208,0)); }
+.reviews-arrow{ z-index:2; }
+
+/* 4) sections far below the fold skip layout/paint until they scroll near */
+.faq-section{ content-visibility:auto; contain-intrinsic-size: auto 900px; }

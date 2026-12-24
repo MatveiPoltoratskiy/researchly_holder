@@ -3,42 +3,35 @@ import { usePauseAnimationsOffscreen } from '../lib/motion'
 import InterviewCta from './InterviewCta'
 import { useRef } from 'react'
 
-// Each step has an `image` path. The art does not exist yet (see docs/how-it-works-images.md for the
-// brief), so a missing file falls back to a labelled placeholder frame; dropping the PNG into
-// public/assets/how/ is all it takes to switch a step over.
+// Each image is a real screenshot of the product (public/assets/how/). A missing file falls back to a placeholder.
 const STEPS = [
   {
     icon: 'icon-chat',
-    title: 'Take the short interview',
-    desc: "Five quick questions: what you want to study, your year, where you are, when you're free, and whether it has to pay. Nothing to write.",
-    image: '/assets/how/step-1-interview.png',
-    imageAlt: 'The Researchly interview: a friendly question card with answer choices',
-    ask: 'A question card from the interview with 3-4 tappable answer chips (grade level), the mascot beside it, a 5-dot progress bar on top.',
+    title: 'Answer a few questions',
+    desc: "Pick your field, your grade, where you are and when you can start. It's mostly taps, with no essays to write.",
+    image: '/assets/how/step-1-interview.jpg',
+    imageAlt: 'The Researchly interview asking what grade you are in',
   },
   {
     icon: 'icon-search',
-    title: 'We do the digging',
-    desc: 'Instead of forty open tabs, you get a short list of programs, labs and internships that take students at your level, in your field, on your schedule.',
-    image: '/assets/how/step-2-match.png',
-    imageAlt: 'A long messy list of links narrowing down to a few matched programs',
-    ask: 'A pile of links/tabs on the left funnelling through a magnifier into 3 neat highlighted program cards on the right.',
+    title: 'Get your best matches',
+    desc: 'Researchly scores programs against your answers and puts the strongest ones first, each with a match percentage.',
+    image: '/assets/how/step-2-matches.jpg',
+    imageAlt: 'A list of matched programs with match percentages',
   },
   {
     icon: 'icon-bookmark-filled',
-    title: 'Browse, filter and save',
-    desc: 'Every match shows its deadline, pay and location on the card, on a list or a map. One tap saves it so you never lose it in a tab.',
-    image: '/assets/how/step-3-browse.png',
-    imageAlt: 'The opportunities map and list with a saved bookmark',
-    ask: 'The opportunities page: a map with pins beside a list of cards, one card with a filled bookmark and a deadline tag.',
+    title: 'Filter, map and save',
+    desc: 'Browse the full list or the map, filter by cost and level, and bookmark anything that looks good.',
+    image: '/assets/how/step-3-browse.jpg',
+    imageAlt: 'The opportunities page with filters, a list and a map',
   },
   {
     icon: 'icon-badge-check',
-    title: 'Apply with a plan',
-    desc: 'Work down your roadmap. Dates, links and what each program asks for sit in one place, so nothing slips by because you never heard of it.',
-    image: '/assets/how/step-4-apply.png',
-    imageAlt: 'A roadmap checklist with dates and links',
-    ask: 'A roadmap/checklist with 3 steps, calendar dates, a link icon, and one step ticked off; a small flag at the end.',
-    soon: true,
+    title: 'Keep track of it all',
+    desc: "Saved programs collect in My Opportunities, where you can mark what you've applied to and watch your deadlines.",
+    image: '/assets/how/step-4-track.jpg',
+    imageAlt: 'My Opportunities with Saved, Applied and Deadlines tabs',
   },
 ]
 
@@ -53,8 +46,8 @@ function StepImage({ step, index }) {
         className="hw-img"
         src={step.image}
         alt={step.imageAlt}
-        width="1200"
-        height="900"
+        width="1800"
+        height="1350"
         onError={() => setFailed(true)}
       />
     )
@@ -98,7 +91,7 @@ export default function HowItWorks() {
       <div className="hw-head">
         <p className="hw-kicker">Simple steps</p>
         <h2 className="hw-title">How it works</h2>
-        <p className="hw-sub">No forms to write and no forty tabs. Just a few questions and a short list that fits you.</p>
+        <p className="hw-sub">Answer a few questions and get a short list that fits you. No forms, no forty open tabs.</p>
       </div>
 
       <div className="hw-grid">
@@ -137,7 +130,7 @@ export default function HowItWorks() {
                 <span className="hw-copy">
                   <span className="hw-step-title">
                     {s.title}
-                    {s.soon && <em className="hw-soon">Coming soon</em>}
+                    
                   </span>
                   <span className="hw-step-desc">{s.desc}</span>
                 </span>

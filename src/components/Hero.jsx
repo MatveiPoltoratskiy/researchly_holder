@@ -121,8 +121,8 @@ export default function Hero() {
           reads near the edges instead of competing with the actual content */}
       <div className="hero-ambient-symbol-field" aria-hidden="true">
         <SymbolField
-          rows={6}
-          cols={14}
+          rows={5}
+          cols={10}
           opacityRange={[0.11, 0.18]}
           fontSizeRange={[12, 20]}
           colors={['var(--symbol-tan)', 'var(--cover-dark)']}
@@ -141,7 +141,7 @@ export default function Hero() {
                   <span>9:41</span>
                   <span className="th-phone-battery" />
                 </div>
-                <img className="th-map-screen" src="/assets/hero-map-screen.png" alt="" width="717" height="1387" />
+                <img className="th-map-screen" src="/assets/hero-map-screen.webp" alt="" width="900" height="1741" decoding="async" />
               </div>
             </div>
           </div>
@@ -272,7 +272,7 @@ export default function Hero() {
       <div className="th-ground-cutoff" aria-hidden="true" />
 
       <div className="landscape-wrap">
-        <img className="scene-img scene-img--pixel" src="/assets/hero-scene-pixel.png" alt="" aria-hidden="true" />
+        <img className="scene-img scene-img--pixel" src="/assets/hero-scene-pixel.webp" alt="" aria-hidden="true" />
       </div>
     </div>
   )
