@@ -4945,3 +4945,25 @@ html:has(.opp-explorer) body, .opp-explorer{ background:#FCFAF2; }
 .hwc-row .hwc{ display:flex; flex-direction:column; }
 .hwc-row .hwc-art{ flex:1; }
 .hwc-row .hwc-list{ flex:1; justify-content:center; }
+
+/* How it works v11: one-line headline, bigger cards and illustrations */
+.hw{ max-width:1640px; }
+.hw-title{ white-space:nowrap; font-size:clamp(24px,4.3vw,70px); line-height:1.1; }
+.hw-sub{ max-width:640px; }
+.hwc-row .hwc{ padding:36px 20px 20px; }
+.hwc-num{ width:40px; height:40px; font-size:19px; top:-19px; }
+.hwc-title{ font-size:clamp(20px,1.9vw,30px); margin-bottom:6px; }
+.hwc-desc{ font-size:clamp(12.5px,1vw,15px); margin-bottom:14px; }
+.hwc-list{ gap:7px; padding:9px; }
+.hwc-pill{ padding:11px 12px; font-size:clamp(13px,1.05vw,16px); gap:11px; }
+.hwc-pill img{ width:30px; height:30px; }
+.hwc-check{ width:24px; height:24px; }
+.hwc-select{ padding:15px 16px; font-size:clamp(14px,1.1vw,17px); }
+.hwc-cap{ width:clamp(160px,15vw,240px); height:auto; }
+.hwc-mini{ padding:12px 13px; gap:12px; }
+.hwc-mini .hwc-mini-logo{ width:48px; height:48px; border-radius:12px; }
+.hwc-mini-text b{ font-size:clamp(13px,1.05vw,16px); }
+.hwc-mini-text small{ font-size:clamp(12px,.9vw,14px); }
+.hwc-btn{ padding:16px; font-size:clamp(19px,1.6vw,25px); }
+.hwc-save{ padding:13px; font-size:clamp(13.5px,1vw,16px); }
+.hwc-star{ width:26px; height:26px; }

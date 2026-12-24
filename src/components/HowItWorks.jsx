@@ -83,7 +83,7 @@ export default function HowItWorks() {
     <section className="hw container" id="how-it-works">
       <div className="hw-head">
         <span className="hw-pill">How it works</span>
-        <h2 className="hw-title">Less searching,<br />more <span className="hw-hl">researching.</span></h2>
+        <h2 className="hw-title">Less searching, more <span className="hw-hl">researching.</span></h2>
         <p className="hw-sub">In four easy steps, get matched with research programs that fit you.</p>
       </div>
 
