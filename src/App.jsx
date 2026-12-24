@@ -80,38 +80,33 @@ function Page() {
 
   const isLanding = path !== '/contact' && path !== '/how-it-works'
 
-  const content = (
-    <>
-      <Navbar />
-      {path === '/contact' ? (
-        <Contact />
-      ) : path === '/how-it-works' ? (
+  // The navbar and footer always render at full size, OUTSIDE the zoom wrapper. Only the page body
+  // of the inner pages is scaled (.compact-page), so the bar never changes size between routes.
+  const body =
+    path === '/contact' ? (
+      <Contact />
+    ) : path === '/how-it-works' ? (
+      <HowItWorks />
+    ) : (
+      <>
+        <Hero />
+        <Suspense fallback={null}>
+          <FeaturedOpportunities />
+        </Suspense>
         <HowItWorks />
-      ) : (
-        <>
-          <Hero />
-          <Suspense fallback={null}>
-            <FeaturedOpportunities />
-          </Suspense>
-          {/* these two run noticeably larger than the rest of the page at a normal browser
-              zoom — scale them down independently of .compact-page (which only wraps the
-              other routes, so it never interacts with this) */}
-          <HowItWorks />
-          <div className="landing-compact">
-            <Faq />
-          </div>
-        </>
-      )}
-      <Footer />
-    </>
-  )
+        <div className="landing-compact">
+          <Faq />
+        </div>
+      </>
+    )
 
   return (
     <>
       <IconSprite />
-      {/* every page but the landing page renders a touch smaller, so a reader at a standard
-          100% browser zoom sees more of the page at once instead of feeling zoomed-in */}
-      {isLanding ? content : <div className="compact-page">{content}</div>}
+      <Navbar />
+      {/* every inner page body renders a touch smaller, so a reader at 100% browser zoom sees more at once */}
+      {isLanding ? body : <div className="compact-page">{body}</div>}
+      <Footer />
     </>
   )
 }

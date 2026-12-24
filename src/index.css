@@ -3790,7 +3790,7 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
   .ct-faces-row{ gap:28px; }
 }
 /* body reserves 66px under the fixed nav, which is ~55px tall: close the cream sliver so the dark panel meets the nav */
-@media (min-width:561px){ .ct{ margin-top:-11px; } }
+@media (min-width:561px){ .ct{ margin-top:-3px; } }
 /* body is a flex column: without this the ticker's non-wrapping text widened .ct past the viewport on phones */
 .ct{ width:100%; min-width:0; overflow-x:clip; }
 .ct-left, .ct-card{ min-width:0; }
@@ -4858,3 +4858,53 @@ html:has(.opp-explorer) body, .opp-explorer{ background:#FCFAF2; }
 .hwc-mark{ width:14px; height:20px; background:#E8702A; clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%); align-self:flex-start; }
 .hwc-cta{ margin-top:clamp(28px,5vh,48px); }
 @media (max-width:900px){ .hwc-row{ grid-template-columns:minmax(0,1fr); max-width:460px; margin:0 auto; } .hwc{ min-height:0; } }
+
+/* ===== How it works v9: four decluttered step cards joined by arrows ===== */
+.hw{ max-width:1320px; }
+.hw-pill{ display:inline-block; margin-bottom:18px; padding:7px 16px; font-family:"Pixelify Sans", system-ui, sans-serif; font-weight:600; font-size:15px; color:#7A3A10; background:#FFE4C7; clip-path:polygon(0px 8px, 0px 4px, 4px 4px, 4px 0px, 8px 0px, calc(100% - 8px) 0px, calc(100% - 4px) 0px, calc(100% - 4px) 4px, 100% 4px, 100% 8px, 100% calc(100% - 8px), 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, calc(100% - 8px) 100%, 8px 100%, 4px 100%, 4px calc(100% - 4px), 0px calc(100% - 4px), 0px calc(100% - 8px)); }
+.hwc-row{ display:flex; align-items:stretch; gap:0; justify-content:center; }
+.hwc-wrap{ display:flex; align-items:center; flex:1 1 0; min-width:0; }
+.hwc-wrap .hwc{ flex:1; min-width:0; }
+.hwc-arrow{ flex:none; width:clamp(18px,2vw,30px); margin:0 clamp(2px,.6vw,8px); color:#E8702A; }
+.hwc{ position:relative; background:#FFFBF1; border:2px solid rgba(30,34,56,.08); border-radius:26px; padding:38px 18px 20px; min-height:380px; box-shadow:0 18px 30px -24px rgba(30,34,56,.28); }
+.hwc-num{ position:absolute; top:-18px; left:50%; transform:translateX(-50%); width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#fff; border:2px solid #E8702A; color:#E8702A; font:800 18px "Inter",sans-serif; clip-path:polygon(0px 8px, 0px 4px, 4px 4px, 4px 0px, 8px 0px, calc(100% - 8px) 0px, calc(100% - 4px) 0px, calc(100% - 4px) 4px, 100% 4px, 100% 8px, 100% calc(100% - 8px), 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, calc(100% - 8px) 100%, 8px 100%, 4px 100%, 4px calc(100% - 4px), 0px calc(100% - 4px), 0px calc(100% - 8px)); border-radius:0; }
+.hwc-title{ margin:2px 0 6px; font-family:"Pixelify Sans", system-ui, sans-serif; font-weight:700; font-size:clamp(19px,1.7vw,24px); line-height:1.2; color:#1E2238; }
+.hwc-desc{ margin:0 auto 14px; max-width:240px; font-family:"Chivo Mono", ui-monospace, monospace; font-size:12.5px; line-height:1.6; color:rgba(30,34,56,.66); }
+.hwc-art{ position:relative; background:none; padding:6px 0 0; min-height:190px; flex:none; }
+.hwc-list{ flex-direction:column; align-items:stretch; gap:8px; padding:8px; background:#fff; border:2px solid rgba(30,34,56,.07); border-radius:16px; box-shadow:0 12px 20px -16px rgba(30,34,56,.3); }
+.hwc-pill{ position:relative; display:flex; align-items:center; gap:9px; padding:9px 10px; background:#FBF3E4; border:2px solid transparent; font:700 12.5px "Inter",sans-serif; color:#1E2238; border-radius:11px; text-align:left; }
+.hwc-pill img{ width:22px; height:22px; object-fit:contain; filter:saturate(.8); }
+.hwc-pill.is-on{ background:#FFE9D2; border-color:#E8702A; }
+.hwc-check{ margin-left:auto; width:20px; height:20px; background:#E8702A; clip-path:polygon(0px 8px, 0px 4px, 4px 4px, 4px 0px, 8px 0px, calc(100% - 8px) 0px, calc(100% - 4px) 0px, calc(100% - 4px) 4px, 100% 4px, 100% 8px, 100% calc(100% - 8px), 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, calc(100% - 8px) 100%, 8px 100%, 4px 100%, 4px calc(100% - 4px), 0px calc(100% - 4px), 0px calc(100% - 8px)); position:relative; }
+.hwc-check::after{ content:""; position:absolute; left:6px; top:4px; width:5px; height:9px; border:solid #fff; border-width:0 2.5px 2.5px 0; transform:rotate(45deg); }
+.hwc-cursor{ position:absolute; right:10px; bottom:14px; width:18px; height:24px; background:#1E2238; clip-path:polygon(0 0,0 80%,28% 62%,45% 100%,62% 92%,46% 56%,86% 56%); }
+.hwc-level{ flex-direction:column; gap:14px; justify-content:center; }
+.hwc-select{ display:flex; align-items:center; justify-content:space-between; width:100%; max-width:210px; padding:12px 14px; background:#fff; border:2px solid rgba(30,34,56,.12); border-radius:12px; font:700 13px "Inter",sans-serif; color:#1E2238; box-shadow:0 10px 18px -14px rgba(30,34,56,.35); }
+.hwc-cap{ display:block; filter:drop-shadow(0 10px 8px rgba(169,79,30,.2)); }
+.hwc-stack{ flex-direction:column; align-items:center; gap:0; padding-top:10px; }
+.hwc-mini{ position:relative; display:flex; align-items:center; gap:10px; width:100%; max-width:210px; padding:11px 12px; background:#fff; border:2px solid rgba(30,34,56,.09); border-radius:13px; box-shadow:0 12px 18px -14px rgba(30,34,56,.3); }
+.hwc-mini + .hwc-mini{ margin-top:-14px; transform:scale(.94); opacity:.8; }
+.hwc-mini + .hwc-mini + .hwc-mini{ transform:scale(.88); opacity:.6; }
+.hwc-mini.is-top{ z-index:3; }
+.hwc-mini-ico{ width:34px; height:34px; flex:none; background:#E8702A; clip-path:polygon(0px 8px, 0px 4px, 4px 4px, 4px 0px, 8px 0px, calc(100% - 8px) 0px, calc(100% - 4px) 0px, calc(100% - 4px) 4px, 100% 4px, 100% 8px, 100% calc(100% - 8px), 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, calc(100% - 8px) 100%, 8px 100%, 4px 100%, 4px calc(100% - 4px), 0px calc(100% - 4px), 0px calc(100% - 8px)); opacity:.9; }
+.hwc-mini span{ display:flex; flex-direction:column; gap:6px; flex:1; }
+.hwc-mini b{ display:block; height:8px; background:#E9DFC9; border-radius:4px; } .hwc-mini b.s{ width:60%; }
+.hwc-star{ position:absolute; top:-9px; right:-7px; width:22px; height:22px; background:#F4A24E; clip-path:polygon(50% 0,62% 36%,100% 38%,70% 60%,80% 100%,50% 76%,20% 100%,30% 60%,0 38%,38% 36%); }
+.hwc-apply{ flex-direction:column; gap:12px; justify-content:center; }
+.hwc-btn{ display:block; width:100%; max-width:190px; padding:15px; text-align:center; background:#F4A24E; color:#3A2410; font-family:"Pixelify Sans", system-ui, sans-serif; font-weight:700; font-size:19px; clip-path:polygon(0px 8px, 0px 4px, 4px 4px, 4px 0px, 8px 0px, calc(100% - 8px) 0px, calc(100% - 4px) 0px, calc(100% - 4px) 4px, 100% 4px, 100% 8px, 100% calc(100% - 8px), 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, calc(100% - 8px) 100%, 8px 100%, 4px 100%, 4px calc(100% - 4px), 0px calc(100% - 4px), 0px calc(100% - 8px)); box-shadow:inset 0 4px 0 rgba(255,255,255,.35), inset 0 -5px 0 rgba(120,60,10,.2); }
+.hwc-save{ display:flex; align-items:center; justify-content:center; gap:7px; width:100%; max-width:150px; padding:10px; background:#fff; border:2px solid rgba(30,34,56,.1); border-radius:12px; font:700 13px "Inter",sans-serif; color:#1E2238; }
+.hwc-cursor--btn{ right:42px; bottom:62px; }
+.hwc-cta{ margin-top:clamp(36px,6vh,60px); }
+.hwc-row .hwc-art{ display:flex; align-items:center; justify-content:center; }
+@media (max-width:1000px){
+  .hwc-row{ flex-direction:column; align-items:center; gap:30px; }
+  .hwc-wrap{ flex-direction:column; width:100%; max-width:420px; flex:none; }
+  .hwc-arrow{ transform:rotate(90deg); margin:14px 0 0; }
+  .hwc{ min-height:0; width:100%; }
+}
+
+/* the 8-bit face has a broken "fi" ligature ("fits" -> "Ats"): switch ligatures off for every pixel-font text */
+.hw *, .interview-page *, .th-cta-btn, .opp-explorer *, .mo-page *, .hwc-title{ font-variant-ligatures:none; font-feature-settings:"liga" 0, "clig" 0; }
+.hwc-row .hwc-list{ align-items:stretch; justify-content:flex-start; }
+.hwc-row .hwc-list .hwc-pill{ width:100%; }
+.hwc-row .hwc-apply, .hwc-row .hwc-level, .hwc-row .hwc-stack{ flex-direction:column; }
