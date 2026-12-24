@@ -5085,3 +5085,9 @@ html.is-scrolling .fq-guy{ animation-play-state:paused; }
 .hwc-cta .th-cta-pixel:hover{ filter:drop-shadow(0 14px 0 #A8550D) drop-shadow(0 28px 26px rgba(168,85,13,.4)); }
 .hwc-cta .th-cta-btn:active{ transform:translateY(8px); }
 .hwc-cta .th-cta-pixel:active{ filter:drop-shadow(0 3px 0 #A8550D) drop-shadow(0 8px 10px rgba(168,85,13,.3)); }
+
+/* hero rotating word in the 8-bit face (it has no italic, so upright) */
+.th-hero h1 .th-word-viewport em{ font-family:"Pixelify Sans", var(--font-title), system-ui, sans-serif; font-weight:700; font-style:normal; letter-spacing:0; font-variant-ligatures:none; }
+.th-word{ font-style:normal; }
+.fq-guy{ image-rendering:auto; filter:drop-shadow(0 10px 0 rgba(169,79,30,.14)); }
+.th-hero h1 .th-word-viewport em{ font-size:1.14em; line-height:1.32; }
