@@ -4984,3 +4984,12 @@ html:has(.opp-explorer) body, .opp-explorer{ background:#FCFAF2; }
 }
 
 @media (min-width:1001px){ .hwc-row .hwc{ min-height:clamp(330px,26vw,390px); } .hw{ padding-bottom:clamp(28px,4vh,48px); } }
+
+/* v13: zigzag: cards 1 and 3 high, 2 and 4 low */
+@media (min-width:1001px){
+  .hwc-wrap:nth-child(1), .hwc-wrap:nth-child(3){ margin-top:0; }
+  .hwc-wrap:nth-child(2), .hwc-wrap:nth-child(4){ margin-top:clamp(40px,4.6vw,68px); }
+  .hwc-wrap:nth-child(1) .hwc-arrow{ transform:translateY(22px) rotate(16deg); }
+  .hwc-wrap:nth-child(2) .hwc-arrow{ transform:translateY(-22px) rotate(-16deg); }
+  .hwc-wrap:nth-child(3) .hwc-arrow{ transform:translateY(22px) rotate(16deg); }
+}
