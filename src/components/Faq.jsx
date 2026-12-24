@@ -59,6 +59,7 @@ export default function FAQ() {
       <div className="fq-card">
         <div className="fq-left">
           <h2 className="fq-title">Frequently<br />asked <span>questions</span></h2>
+          <div className="fq-guy-wrap"><PixelGuy /><span className="fq-guy-shadow" /></div>
           <div className="fq-ask">
             <h3>Still have a question?</h3>
             <p>We read every message and reply within 48 hours.</p>
@@ -68,7 +69,6 @@ export default function FAQ() {
             </Link>
           </div>
         </div>
-        <div className="fq-mid"><div className="fq-guy-wrap"><PixelGuy /><span className="fq-guy-shadow" /></div></div>
         <div className="fq-list">
           {FAQS.map((f, i) => (
             <Row key={f.q} n={i + 1} q={f.q} a={f.a} open={open === i} onToggle={() => setOpen(open === i ? -1 : i)} />
