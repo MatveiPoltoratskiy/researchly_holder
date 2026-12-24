@@ -4967,3 +4967,20 @@ html:has(.opp-explorer) body, .opp-explorer{ background:#FCFAF2; }
 .hwc-btn{ padding:16px; font-size:clamp(19px,1.6vw,25px); }
 .hwc-save{ padding:13px; font-size:clamp(13.5px,1vw,16px); }
 .hwc-star{ width:26px; height:26px; }
+
+/* How it works v12: staircase layout (down, down, up) so the four cards don't read as one flat band */
+@media (min-width:1001px){
+  .hwc-row{ align-items:flex-start; padding-bottom:6px; }
+  .hwc-wrap{ align-items:stretch; }
+  .hwc-wrap:nth-child(1){ margin-top:0; }
+  .hwc-wrap:nth-child(2){ margin-top:clamp(28px,3.2vw,46px); }
+  .hwc-wrap:nth-child(3){ margin-top:clamp(56px,6.4vw,92px); }
+  .hwc-wrap:nth-child(4){ margin-top:clamp(28px,3.2vw,46px); }
+  .hwc-wrap .hwc{ align-self:stretch; }
+  .hwc-arrow{ align-self:center; transform:translateY(8px); }
+  .hwc-wrap:nth-child(1) .hwc-arrow{ transform:translateY(26px) rotate(18deg); }
+  .hwc-wrap:nth-child(2) .hwc-arrow{ transform:translateY(26px) rotate(18deg); }
+  .hwc-wrap:nth-child(3) .hwc-arrow{ transform:translateY(-26px) rotate(-18deg); }
+}
+
+@media (min-width:1001px){ .hwc-row .hwc{ min-height:clamp(330px,26vw,390px); } .hw{ padding-bottom:clamp(28px,4vh,48px); } }

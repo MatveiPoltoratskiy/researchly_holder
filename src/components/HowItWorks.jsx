@@ -73,7 +73,7 @@ function ApplyArt() {
 
 const STEPS = [
   { n: 1, title: 'Pick interests', desc: 'Choose up to three fields you care about.', Art: InterestsArt },
-  { n: 2, title: 'Your grade or year', desc: 'Tell us where you are in school.', Art: LevelArt },
+  { n: 2, title: 'Your grade', desc: 'Tell us where you are in school.', Art: LevelArt },
   { n: 3, title: 'See what fits', desc: 'Programs you can apply to, with a map and filters.', Art: ResultsArt },
   { n: 4, title: 'Save and apply', desc: 'Bookmark favorites, track dates, apply at the source.', Art: ApplyArt },
 ]
