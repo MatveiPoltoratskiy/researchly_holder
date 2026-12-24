@@ -130,13 +130,20 @@ export default function Hero() {
       </div>
       <div className="th-frame">
         <div className="th-flank th-flank--left">
-          <div className="th-card-shell" style={{ '--rot': '-3deg', '--stagger': '102px' }}>
-            {/* the provided mockup photo, used whole (its own bezel, notch, and tilt) rather
-                than cropping just the screen into our coded bezel — that split the phone's
-                natural camera-angle tilt from a dead-straight bezel, so the map/banner inside
-                looked crooked. Using the photo as a single unit keeps everything consistent,
-                masked out of its own background/props so it drops into the scene cleanly. */}
-            <img className="th-phone-image" src="/assets/hero-phone-map-pixel.png" alt="" data-tilt />
+          <div className="th-card-shell" style={{ '--rot': '-5deg', '--stagger': '102px' }}>
+            {/* same coded pixel phone as the right-hand one, so the pair matches; the map screen is the
+                mockup's screen flattened out of the tilted photo */}
+            <div className="th-phone th-phone--map" data-tilt>
+              <div className="th-phone-notch" />
+              <div className="th-phone-camera" />
+              <div className="th-phone-screen">
+                <div className="th-phone-status">
+                  <span>9:41</span>
+                  <span className="th-phone-battery" />
+                </div>
+                <img className="th-map-screen" src="/assets/hero-map-screen.png" alt="" width="717" height="1387" />
+              </div>
+            </div>
           </div>
         </div>
 

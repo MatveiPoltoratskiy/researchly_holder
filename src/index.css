@@ -4686,3 +4686,10 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
 }
 /* left phone image was rebuilt with a thicker uniform bezel (969px wide vs 948px): same on-screen scale */
 .th-flank--left .th-card-shell{ max-width:419px; }
+
+/* left phone: coded frame like the right one, mirrored tilt, map screen image fills the screen */
+.th-flank--left .th-card-shell{ max-width:340px; }
+.th-phone--map .th-phone-screen{ padding:0; min-height:0; background:#FBF3E6; }
+.th-map-screen{ display:block; width:100%; height:auto; }
+.th-flank--left .th-card-shell{ margin-left:clamp(20px,3.4vw,64px); }
+.th-phone--map .th-phone-status{ z-index:2; }
