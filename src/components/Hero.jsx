@@ -153,10 +153,7 @@ export default function Hero() {
             <br />
             Leave with a <span className="th-hl">research path.</span>
           </h1>
-          <p className="th-sub">
-            Answer 5 quick questions. Get research opportunities that fit you,{' '}
-            <mark className="th-mark th-mark--solid">always free</mark> for students.
-          </p>
+          <p className="th-sub">Research opportunities that fit you, always free for students.</p>
           <div className="th-cta-wrap">
             <span className="th-cta-pixel">
               <InterviewCta className="th-cta-btn">

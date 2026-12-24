@@ -4878,3 +4878,7 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
 .th-cta-btn:hover .th-cta-arrow{ transform:translateX(3px); background:#3A2410; color:#FBE3C4; }
 .th-cta-btn:active{ transform:translateY(4px); }
 .th-cta-btn:focus-visible{ outline:3px solid #3A2410; outline-offset:4px; }
+
+/* subtitle: one calm line, no highlights */
+.th-sub{ max-width:none; font-size:clamp(17px,1.35vw,21px); font-weight:500; line-height:1.4; color:#3A3D58; margin-bottom:26px; text-wrap:nowrap; }
+@media (max-width:900px){ .th-sub{ text-wrap:balance; max-width:420px; } }
