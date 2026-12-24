@@ -4773,3 +4773,48 @@ html:has(.opp-explorer) body, .opp-explorer{ background:#FCFAF2; }
 .mo-row-main{ min-height:76px; }
 @media (max-width:1000px){ .mo-row-main{ grid-template-columns:1fr auto; } }
 .mo-chip b{ font-family:"Inter",system-ui,sans-serif; font-weight:800; font-size:14px; }
+.interview-grade-grid .interview-option-row{ align-items:center; }
+
+/* ===== How it works v7: centred headline, one button, three phones fading into the page ===== */
+.hw{ display:block !important; max-width:1280px; text-align:center; padding:clamp(48px,8vh,96px) 24px 0; }
+.hw-head{ text-align:center; margin:0 auto clamp(28px,5vh,56px); display:flex; flex-direction:column; align-items:center; gap:0; grid-column:auto; grid-row:auto; }
+.hw-title{ font-size:clamp(40px,5.4vw,80px); line-height:1.12; }
+.hw-sub{ margin:16px auto 28px; max-width:520px; font-size:clamp(15px,1.2vw,18px); text-align:center; }
+.hwp-stage{ position:relative; margin-top:clamp(12px,3vh,36px); }
+.hwp-glow{ position:absolute; left:50%; top:8%; width:min(760px,90%); height:70%; transform:translateX(-50%); pointer-events:none;
+  background:radial-gradient(ellipse at 50% 40%, rgba(255,154,61,.30) 0%, rgba(255,154,61,.10) 45%, rgba(255,154,61,0) 72%); }
+.hwp-row{ position:relative; display:flex; align-items:flex-start; justify-content:center; gap:clamp(14px,3vw,48px); }
+.hwp{ margin:0; width:clamp(190px,23vw,290px); }
+.hwp--1{ margin-top:clamp(40px,7vw,96px); transform:rotate(-5deg); }
+.hwp--2{ width:clamp(210px,27vw,336px); z-index:2; }
+.hwp--3{ margin-top:clamp(40px,7vw,96px); transform:rotate(5deg); }
+.hwp .th-phone.hwp-phone{ width:100% !important; scale:none !important; margin:0 !important; animation:none; }
+.hwp-screen{ padding:0 !important; min-height:0 !important; -webkit-mask-image:none; mask-image:none; clip-path:none; aspect-ratio:1170 / 2280; background:#FCFAF2; }
+.hwp-screen img{ display:block; width:100%; height:100%; object-fit:cover; object-position:top; }
+.hwp-phone .th-phone-status{ display:none; }
+.hwp-cap{ display:flex; flex-direction:column; align-items:center; gap:6px; margin-top:20px; text-align:center; }
+.hwp-num{ width:30px; height:30px; display:inline-flex; align-items:center; justify-content:center; background:#E8702A; color:#fff;
+  font-family:"Pixelify Sans", system-ui, sans-serif; font-weight:700; font-size:17px;
+  clip-path:polygon(4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px),0 4px,4px 4px); }
+.hwp-title{ font-family:"Pixelify Sans", system-ui, sans-serif; font-weight:600; font-size:clamp(18px,1.7vw,24px); color:#1E2238; }
+.hwp-desc{ font-family:"Chivo Mono", ui-monospace, monospace; font-size:clamp(12.5px,.95vw,14.5px); line-height:1.55; color:rgba(30,34,56,.66); max-width:260px; }
+.hwp-fade{ position:absolute; left:-30%; right:-30%; bottom:0; height:46%; pointer-events:none;
+  background:linear-gradient(to bottom, rgba(244,233,208,0) 0%, rgba(244,233,208,.82) 55%, #F4E9D0 100%); }
+@media (max-width:760px){
+  .hwp-row{ gap:10px; } .hwp--1,.hwp--3{ margin-top:36px; }
+  .hwp-desc{ display:none; } .hwp-title{ font-size:14px; }
+}
+
+/* phones are cropped to their top ~72% and fade out, like the reference; captions sit clear below */
+.hwp-fade{ display:none; }
+.hwp-clip{ position:relative; overflow:hidden; height:clamp(300px,38vw,470px); padding:8px 6px 0; }
+.hwp--2 .hwp-clip{ height:clamp(340px,43vw,530px); }
+.hwp-clip::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:52%; pointer-events:none;
+  background:linear-gradient(to bottom, rgba(244,233,208,0) 0%, rgba(244,233,208,.9) 70%, #F4E9D0 100%); }
+.hwp-cap{ margin-top:6px; padding-bottom:8px; }
+.hw{ padding-bottom:clamp(40px,6vh,72px); }
+.hwp-num{ font-family:"Inter",system-ui,sans-serif; font-weight:800; font-size:16px; }
+.hwp--1, .hwp--3{ transform:none; }
+.hwp--1 .hwp-clip{ transform:rotate(-5deg); transform-origin:50% 100%; }
+.hwp--3 .hwp-clip{ transform:rotate(5deg); transform-origin:50% 100%; }
+.hwp--1 .hwp-cap, .hwp--3 .hwp-cap{ margin-top:14px; }

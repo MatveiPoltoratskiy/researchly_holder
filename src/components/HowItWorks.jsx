@@ -1,145 +1,74 @@
-import { useState } from 'react'
-import { usePauseAnimationsOffscreen } from '../lib/motion'
 import InterviewCta from './InterviewCta'
-import { useRef } from 'react'
 
-// Each image is a real screenshot of the product (public/assets/how/). A missing file falls back to a placeholder.
-const STEPS = [
+// Three product screens, shown in pixel phones (real captures of the live interview and explorer).
+const PHONES = [
   {
-    icon: 'icon-chat',
-    title: 'Pick up to three interests',
-    desc: 'Your first pick counts the most. You can change them any time, so nothing here is locked in.',
-    image: '/assets/how/step-1-interests.jpg',
-    imageAlt: 'The Researchly interests step with Biology and Chemistry selected',
+    n: 1,
+    title: 'Pick your interests',
+    desc: 'Up to three. Your first pick counts the most.',
+    image: '/assets/how/phone-1.jpg',
+    alt: 'The interests step with Biology and Chemistry selected',
   },
   {
-    icon: 'icon-search',
-    title: 'Tell us your grade or year',
-    desc: 'We only show programs that accept your exact level, so every result is one you can apply to.',
-    image: '/assets/how/step-2-level.jpg',
-    imageAlt: 'The academic level step with Grade 10 selected',
+    n: 2,
+    title: 'Tell us your grade',
+    desc: 'We only show what you can apply to.',
+    image: '/assets/how/phone-2.jpg',
+    alt: 'The academic level step with Grade 10 selected',
   },
   {
-    icon: 'icon-bookmark-filled',
-    title: 'Browse, filter and save',
-    desc: 'Results come with a map, filters, and the reason each program is on your list. Tap the bookmark to keep one.',
-    image: '/assets/how/step-3-explore.jpg',
-    imageAlt: 'The opportunities list beside a map, with Biology, Chemistry and Grade 10 chips',
-  },
-  {
-    icon: 'icon-badge-check',
-    title: 'Keep track of it all',
-    desc: "Saved programs collect in My Opportunities, where you can mark what you've applied to and watch your deadlines.",
-    image: '/assets/how/step-4-track.jpg',
-    imageAlt: 'My Opportunities with Saved, Applied and Deadlines tabs',
+    n: 3,
+    title: 'Browse and save',
+    desc: 'Filter, see the map, bookmark the good ones.',
+    image: '/assets/how/phone-3.jpg',
+    alt: 'The results list with filter chips and a You qualify badge',
   },
 ]
 
-const AUTO_MS = 6500
-
-function StepImage({ step, index }) {
-  const [failed, setFailed] = useState(false)
-  if (!failed) {
-    return (
-      <img
-        key={step.image}
-        className="hw-img"
-        src={step.image}
-        alt={step.imageAlt}
-        width="1800"
-        height="1350"
-        onError={() => setFailed(true)}
-      />
-    )
-  }
+function Phone({ p }) {
   return (
-    <div className="hw-placeholder" role="img" aria-label={`Image coming soon: ${step.imageAlt}`}>
-      <span className="hw-ph-num">0{index + 1}</span>
-      <span className="hw-ph-tag">IMAGE COMING SOON</span>
-      <span className="hw-ph-file">{step.image.split('/').pop()}</span>
-    </div>
-  )
-}
-
-function HowCta() {
-  return (
-    <div className="hw-cta">
-      <p>Ready to find your path?</p>
-      <span className="th-cta-pixel">
-        <InterviewCta className="th-cta-btn">
-          <span className="th-cta-label">Find my free opportunities</span>
-          <span className="th-cta-arrow" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-          </span>
-        </InterviewCta>
-      </span>
-    </div>
+    <figure className={`hwp hwp--${p.n}`}>
+      <div className="hwp-clip">
+      <div className="th-phone hwp-phone">
+        <div className="th-phone-notch" />
+        <div className="th-phone-screen hwp-screen">
+          <img src={p.image} alt={p.alt} width="1170" height="2280" loading="lazy" decoding="async" />
+        </div>
+      </div>
+      </div>
+      <figcaption className="hwp-cap">
+        <span className="hwp-num">{p.n}</span>
+        <span className="hwp-title">{p.title}</span>
+        <span className="hwp-desc">{p.desc}</span>
+      </figcaption>
+    </figure>
   )
 }
 
 export default function HowItWorks() {
-  const sectionRef = useRef(null)
-  const [active, setActive] = useState(0)
-  const [hover, setHover] = useState(false)
-  const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  usePauseAnimationsOffscreen(sectionRef)
-
-  const step = STEPS[active]
-
   return (
-    <section className="hw container" id="how-it-works" ref={sectionRef}>
+    <section className="hw container" id="how-it-works">
       <div className="hw-head">
         <h2 className="hw-title">Less searching,<br />more <span className="hw-hl">researching.</span></h2>
-        <p className="hw-sub">Answer a few questions and get a short list that fits you.</p>
+        <p className="hw-sub">Answer two questions and get a short list that fits you.</p>
+        <span className="th-cta-pixel">
+          <InterviewCta className="th-cta-btn">
+            <span className="th-cta-label">Find my free opportunities</span>
+            <span className="th-cta-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </span>
+          </InterviewCta>
+        </span>
       </div>
 
-      <div className="hw-grid">
-        <div className="hw-visual">
-          <div className="hw-frame" key={active}>
-            <StepImage step={step} index={active} />
-          </div>
-        </div>
-
-        <div className="hw-tabs" role="tablist" aria-label="How Researchly works" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
-          {STEPS.map((s, i) => {
-            const on = i === active
-            return (
-              <button
-                key={s.title}
-                type="button"
-                role="tab"
-                aria-selected={on}
-                className={`hw-tab${on ? ' is-on' : ''}`}
-                onClick={() => setActive(i)}
-              >
-                <span className="hw-bar" aria-hidden="true">
-                  {on && !reduce && (
-                    <i
-                      className="hw-bar-fill"
-                      key={`${active}-${hover}`}
-                      style={{ animationDuration: `${AUTO_MS}ms`, animationPlayState: hover ? 'paused' : 'running' }}
-                      onAnimationEnd={() => setActive((n) => (n + 1) % STEPS.length)}
-                    />
-                  )}
-                  {on && reduce && <i className="hw-bar-fill is-static" />}
-                </span>
-                <span className="hw-ico" aria-hidden="true">
-                  <svg width="22" height="22" viewBox="0 0 24 24"><use href={`#${s.icon}`} /></svg>
-                </span>
-                <span className="hw-copy">
-                  <span className="hw-step-title">
-                    {s.title}
-                    
-                  </span>
-                  <span className="hw-step-desc">{s.desc}</span>
-                </span>
-              </button>
-            )
-          })}
+      <div className="hwp-stage">
+        <span className="hwp-glow" aria-hidden="true" />
+        <div className="hwp-row">
+          {PHONES.map((p) => (
+            <Phone key={p.n} p={p} />
+          ))}
         </div>
       </div>
-
-      <HowCta />
     </section>
   )
 }
