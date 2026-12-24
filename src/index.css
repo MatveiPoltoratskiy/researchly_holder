@@ -5113,3 +5113,24 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
   .interview-step-actions{ padding-bottom:64px; }
   .interview-continue-btn{ width:100%; justify-content:center; }
 }
+
+/* ===== scroll smoothness ===== */
+/* while the page is scrolling, freeze the decorative loops (they resume ~150ms after you stop) */
+html.is-scrolling .th-card-shell,
+html.is-scrolling .th-mascot,
+html.is-scrolling .symbol-field span,
+html.is-scrolling .th-hl,
+html.is-scrolling .hw-hl,
+html.is-scrolling .hw-hl::after,
+html.is-scrolling .th-cta-btn,
+html.is-scrolling .th-word-viewport,
+html.is-scrolling .ct-floaters span,
+html.is-scrolling .ct-ticker-track,
+html.is-scrolling .ct-face,
+html.is-scrolling .how-mascot-figure,
+html.is-scrolling .faq-mascot{ animation-play-state:paused !important; }
+
+
+/* every floating symbol that animates becomes its own GPU layer: animate one in three (the rest hold
+   still), which looks nearly the same but cuts the layers the compositor must manage while scrolling */
+.symbol-field span:not(:nth-child(3n)){ animation:none; }

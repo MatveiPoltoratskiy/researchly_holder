@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { prefersReducedMotion, usePauseAnimationsOffscreen } from '../lib/motion'
+import { isScrolling } from '../lib/scrollState'
 
 const SYMBOL_POOL = [
   'α', 'β', 'γ', 'δ', 'λ', 'μ', 'π', 'Ω', 'Σ', 'Δ', 'θ', 'φ', 'Ψ', 'Ξ', 'ε', 'ρ', 'τ', 'ω',
@@ -73,7 +74,7 @@ export default function SymbolField({ rows = 2, cols = 12, opacityRange = [0.22,
     }
 
     function cycleSymbols() {
-      if (!visibleRef.current) return // skip work while scrolled out of view
+      if (!visibleRef.current || isScrolling()) return // skip work while scrolled out of view or mid-scroll
       const els = elsRef.current
       const n = els.length
       if (!n) return

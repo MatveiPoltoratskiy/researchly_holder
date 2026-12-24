@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { prefersReducedMotion } from '../lib/motion'
+import { isScrolling } from '../lib/scrollState'
 import { CANADA_OPPORTUNITIES } from '../data/canadaOpportunities'
 import { OrgLogo, iconForOrg } from './OrgLogo'
 import { deadlineCellLabel } from '../lib/deadlineStatus'
@@ -136,7 +137,7 @@ export default function FeaturedOpportunities() {
       if (last == null) last = ts
       const dt = Math.min((ts - last) / 1000, 0.1)
       last = ts
-      if (!reduce && !hoverRef.current && !offscreenRef.current && ts > holdUntilRef.current && setWidthRef.current) {
+      if (!reduce && !hoverRef.current && !offscreenRef.current && !isScrolling() && ts > holdUntilRef.current && setWidthRef.current) {
         posRef.current += SPEED_PX_PER_SEC * dt
         sc.scrollLeft = posRef.current
         lastSetRef.current = sc.scrollLeft
