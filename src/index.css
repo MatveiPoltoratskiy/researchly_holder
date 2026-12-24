@@ -4711,3 +4711,12 @@ button.roadmap-milestone-row:focus-visible{ outline:2px solid var(--cover); outl
 .th-word-viewport em{ text-shadow:none; }
 .th-sub{ max-width:440px; font-size:19px; }
 .th-sub{ max-width:540px; text-wrap:balance; }
+
+/* subtitle: darker, a touch heavier, with pixel-highlighted key phrases */
+.th-sub{ color:#2B2F4A; font-weight:500; font-size:20px; line-height:1.85; max-width:560px; }
+.th-mark{
+  color:#2B2F4A; font-weight:700; padding:2px 8px; margin:0 1px; white-space:nowrap;
+  background: rgba(255,154,61,.30);
+  clip-path: polygon(3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px), 0 3px, 3px 3px);
+}
+.th-mark--solid{ background:#FF9A3D; color:#3B2205; box-shadow: inset 0 -3px 0 rgba(0,0,0,.14); }
