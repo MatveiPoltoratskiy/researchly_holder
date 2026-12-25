@@ -5,7 +5,7 @@ import InterviewCta from './InterviewCta'
 
 // the "before" side of the promise — cycled in place of "curious" so the headline
 // still reads naturally no matter which one is showing when a visitor lands
-const FLICKER_WORDS = ['curious', 'ready', 'driven']
+const FLICKER_WORDS = ['curious', 'ready', 'driven', 'lost', 'scared', 'stressed']
 // one extra copy of the first word tacked on the end — scrolling onto that duplicate
 // and then snapping the track back to real index 0 (same word, so the snap is invisible)
 // is what makes the vertical scroll read as an endless loop instead of visibly resetting
