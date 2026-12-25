@@ -5125,3 +5125,11 @@ html.is-scrolling .fq-guy{ animation-play-state:paused; }
 .nav-right .th-cta-btn{ padding:10px 12px 10px 22px; gap:10px; font-size:16px; white-space:nowrap; }
 .nav-right .th-cta-arrow{ width:24px; height:24px; }
 .nav-right .th-cta-arrow svg{ width:13px; height:13px; }
+
+/* ===== scroll smoothness, round 2 =====
+   Catch-all: while the page is moving, freeze EVERY running CSS animation (incl. ::before/::after and
+   anything added later) instead of maintaining a hand-written list that drifts out of date. They all
+   resume ~150ms after scrolling stops (see lib/scrollState.js). Hover/press transitions are unaffected. */
+html.is-scrolling body *, html.is-scrolling body *::before, html.is-scrolling body *::after{ animation-play-state:paused !important; }
+/* big soft shadows are the costliest thing to repaint: drop the heavy blur layer on the wide CTA, keep the hard pixel base */
+.hwc-cta .th-cta-pixel{ filter:drop-shadow(0 10px 0 #A8550D) drop-shadow(0 12px 10px rgba(168,85,13,.28)); }
