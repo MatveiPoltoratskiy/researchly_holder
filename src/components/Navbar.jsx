@@ -35,7 +35,14 @@ export default function Navbar() {
             Contact
           </Link>
           {/* Professor Finder is hidden for now (see SHOW_PROFESSOR_FINDER in App.jsx) */}
-          <InterviewCta className="nav-cta">Get your Opportunities</InterviewCta>
+          <span className="th-cta-pixel">
+            <InterviewCta className="th-cta-btn">
+              <span className="th-cta-label">Get your Opportunities</span>
+              <span className="th-cta-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              </span>
+            </InterviewCta>
+          </span>
         </div>
       </div>
     </div>

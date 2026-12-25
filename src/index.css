@@ -101,17 +101,6 @@ svg{ display:block; }
   color: #081100;
   font-family: "Poppins","Inter",system-ui,sans-serif;
 }
-.nav-cta{
-  display:inline-block; font-family:var(--font-title),"Plus Jakarta Sans",system-ui,sans-serif; font-size:15px; font-weight:800;
-  border:none; cursor:pointer; text-decoration:none;
-  background:#F58A2B; color:#2A1604;
-  padding:12px 26px; border-radius:999px;
-  /* 8-bit style: same chunky pixel base as the "Start exploring" button */
-  box-shadow: inset 0 3px 0 rgba(255,255,255,.45), inset 0 -4px 0 rgba(120,50,5,.3), 0 4px 0 #A8550D, 0 12px 14px -6px rgba(168,85,13,.35);
-  transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
-}
-.nav-cta:hover{ background:#FF9D40; transform:translateY(-2px); box-shadow: inset 0 3px 0 rgba(255,255,255,.45), inset 0 -4px 0 rgba(120,50,5,.3), 0 6px 0 #A8550D, 0 14px 16px -6px rgba(168,85,13,.4); }
-.nav-cta:active{ transform:translateY(3px); box-shadow: inset 0 3px 0 rgba(255,255,255,.45), inset 0 -4px 0 rgba(120,50,5,.3), 0 1px 0 #A8550D; }
 .nav-right{ display:flex; align-items:center; gap:26px; }
 .nav-link{
   font-family:"Inter",system-ui,sans-serif; font-size:15px; font-weight:600;
@@ -134,7 +123,8 @@ svg{ display:block; }
 @media (max-width:560px){
   .site-nav{ flex-wrap:wrap; row-gap:10px; padding-top:12px; padding-bottom:12px; }
   .nav-right{ width:100%; flex-wrap:wrap; row-gap:10px; column-gap:18px; gap:18px; }
-  .nav-cta{ width:100%; text-align:center; }
+  .nav-right .th-cta-pixel{ width:100%; }
+  .nav-right .th-cta-btn{ width:100%; justify-content:center; }
   body:has(.site-nav-bar){ padding-top:148px; }
 }
 @media (max-width:360px){
@@ -5130,3 +5120,8 @@ html.is-scrolling .fq-guy{ animation-play-state:paused; }
 .th-hero h1 .th-word{ font-size:1.24em; position:relative; top:0; display:inline-flex; align-items:flex-start; vertical-align:baseline; }
 /* inline-flex (not inline-block+overflow:hidden, whose baseline is its bottom edge) so the word's own text baseline sits exactly on the headline baseline, for every word */
 .th-hero h1 .th-word-viewport{ flex:none; }
+
+/* Navbar CTA: the exact landing-page pixel button (same markup/classes), just scaled down to fit the bar */
+.nav-right .th-cta-btn{ padding:10px 12px 10px 22px; gap:10px; font-size:16px; white-space:nowrap; }
+.nav-right .th-cta-arrow{ width:24px; height:24px; }
+.nav-right .th-cta-arrow svg{ width:13px; height:13px; }
