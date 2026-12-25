@@ -5116,3 +5116,9 @@ html.is-scrolling .fq-guy{ animation-play-state:paused; }
 .fq-title{ font-size:clamp(28px,3.2vw,50px); }
 .fq-ask{ margin-top:0; }
 @media (max-width:1100px){ .fq-card{ grid-template-columns:minmax(0,1fr); } .fq-list{ order:initial; } .fq-left{ order:initial; } }
+
+/* FAQ v6: left column is one tight stack (heading, mascot, ask), centred against the list */
+.fq-left{ justify-content:center; gap:clamp(8px,1.6vh,18px); }
+.fq-guy-wrap{ flex:none; min-height:0; padding:0 0 0 8px; gap:6px; }
+.fq-ask{ margin:0; padding:0; }
+.fq-ask p{ margin-bottom:14px; }
