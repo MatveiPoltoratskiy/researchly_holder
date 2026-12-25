@@ -5124,3 +5124,9 @@ html.is-scrolling .fq-guy{ animation-play-state:paused; }
 .fq-guy-wrap{ flex:none; min-height:0; padding:0 0 0 8px; gap:6px; }
 .fq-ask{ margin:0; padding:0; }
 .fq-ask p{ margin-bottom:14px; }
+/* rotating word: scale the WHOLE word box (clip window, slide distance and text share one em), so every word sits exactly on the headline baseline */
+.th-hero h1 .th-word{ font-size:1.14em; }
+.th-hero h1 .th-word-viewport em{ font-size:1em; line-height:1.5; }
+.th-hero h1 .th-word{ font-size:1.24em; position:relative; top:0; display:inline-flex; align-items:flex-start; vertical-align:baseline; }
+/* inline-flex (not inline-block+overflow:hidden, whose baseline is its bottom edge) so the word's own text baseline sits exactly on the headline baseline, for every word */
+.th-hero h1 .th-word-viewport{ flex:none; }
