@@ -5133,3 +5133,11 @@ html.is-scrolling .fq-guy{ animation-play-state:paused; }
 html.is-scrolling body *, html.is-scrolling body *::before, html.is-scrolling body *::after{ animation-play-state:paused !important; }
 /* big soft shadows are the costliest thing to repaint: drop the heavy blur layer on the wide CTA, keep the hard pixel base */
 .hwc-cta .th-cta-pixel{ filter:drop-shadow(0 10px 0 #A8550D) drop-shadow(0 12px 10px rgba(168,85,13,.28)); }
+
+/* ===== front page: lighter hero =====
+   The hero's ambient symbol field sits under a radial MASK; animating children under a mask forces the whole
+   hero-sized masked layer to be re-composited every frame. Freeze those symbols (they still swap/fade
+   occasionally via JS) so the mask is rasterised once. Also: only the symbols that actually animate keep a GPU layer. */
+.hero-ambient-symbol-field .symbol-field span{ animation:none; will-change:auto; }
+.symbol-field span:not(:nth-child(3n)){ will-change:auto; }
+.hero-ambient-symbol-field{ contain:strict; }
